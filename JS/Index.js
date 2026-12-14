@@ -1,4 +1,4 @@
-// Homepage script (index.html)
+// Homepage script (index.php)
 
 // Shows a message when a role section is not available yet
 function showUnavailable(roleName) {
