@@ -16,8 +16,8 @@ require_once __DIR__ . "/../../Controller/CoordinatorController.php";
     <form method="post" action="CoordinatorRegister.php" novalidate>
       <label for="name">Name</label><input id="name" name="name" type="text" value="<?php echo $Name ?>">
       <p class="error"><?php echo $Errors["name"] ?? "" ?></p>
-      <label for="staffId">Staff ID</label><input id="staffId" name="staffId" type="text" value="<?php echo $UserName ?>" placeholder="CO-2001">
-      <p class="error"><?php echo $Errors["staffId"] ?? "" ?></p>
+      <label for="staffId">Staff ID</label><input id="staffId" name="staffId" type="text" value="<?php echo $UserName ?>" placeholder="CO-2001" onkeyup="CheckStaffId()">
+      <p id="staffIdResponse" class="error"><?php echo $Errors["staffId"] ?? "" ?></p>
       <label for="password">Password</label><input id="password" name="password" type="password">
       <p class="error"><?php echo $Errors["password"] ?? "" ?></p>
       <label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password">
@@ -27,5 +27,6 @@ require_once __DIR__ . "/../../Controller/CoordinatorController.php";
     <p>Already registered? <a href="CoordinatorLogin.php">Log in</a></p>
   </section></main>
 <?php require_once __DIR__ . "/../layout/footer.php"; ?>
+<script src="../../JS/Coordinator/CoordinatorRegister.js"></script>
 </body>
 </html>

@@ -140,6 +140,13 @@ class Database
 
     public function addAppointment($donorId, $requestId, $centre, $date, $time, $notes)
     {
+        $valid = $this->conn->prepare("SELECT d.id FROM donors d, requests r WHERE d.id = ? AND d.available = 1 AND r.id = ?");
+        $valid->bind_param("ss", $donorId, $requestId);
+        $valid->execute();
+        $valid->store_result();
+        $recordsExist = $valid->num_rows() > 0;
+        $valid->close();
+        if (!$recordsExist) return false;
         $check = $this->conn->prepare("SELECT id FROM appointments WHERE (donor_id = ? AND appointment_date = ? AND status = 'Planned') OR (centre = ? AND appointment_date = ? AND appointment_time = ? AND status = 'Planned')");
         $check->bind_param("sssss", $donorId, $date, $centre, $date, $time);
         $check->execute();

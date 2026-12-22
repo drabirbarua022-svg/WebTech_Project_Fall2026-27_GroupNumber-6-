@@ -15,6 +15,18 @@ $UserName = $_COOKIE["remember_user"] ?? "";
 $Remember = isset($_COOKIE["remember_user"]);
 $db = new CoordinatorModel();
 
+if ($Page == "register" && isset($_POST["checkStaffId"])) {
+    $StaffId = trim($_POST["staffId"] ?? "");
+    if (validateStaffId($StaffId) != "") {
+        echo "Enter a valid staff ID, for example CO-2001.";
+    } elseif ($db->userExist($StaffId)) {
+        echo "This staff ID is already registered.";
+    } else {
+        echo "This staff ID is available.";
+    }
+    exit();
+}
+
 if ($Page == "register") {
     $Name = ""; $UserName = "";
     if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST") {
