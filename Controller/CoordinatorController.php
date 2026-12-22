@@ -4,7 +4,7 @@ session_start();
 
 $ScriptName = basename($_SERVER["SCRIPT_NAME"] ?? "");
 $PageMap = array("CoordinatorDashboard.php" => "dashboard", "CoordinatorSearch.php" => "search", "CoordinatorReview.php" => "review", "CoordinatorSchedule.php" => "schedule", "CoordinatorLogout.php" => "logout", "CoordinatorRegister.php" => "register");
-$Page = $PageMap[$ScriptName] ?? "login";
+$Page = (isset($_GET["check"]) && $_GET["check"] == "1") ? "register" : ($PageMap[$ScriptName] ?? "login");
 $ValidationFiles = array("login" => "CoordinatorLoginController.php", "register" => "CoordinatorRegisterController.php", "dashboard" => "CoordinatorDashboardController.php", "search" => "CoordinatorSearchController.php", "review" => "CoordinatorReviewController.php", "schedule" => "CoordinatorScheduleController.php");
 if (isset($ValidationFiles[$Page])) require_once __DIR__ . "/" . $ValidationFiles[$Page];
 $Message = $_SESSION["registration_message"] ?? "";
