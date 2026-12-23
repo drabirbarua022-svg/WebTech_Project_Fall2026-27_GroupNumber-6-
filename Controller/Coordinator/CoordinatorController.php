@@ -165,7 +165,7 @@ if ($Page == "register") {
                 if (!$ChosenDate || $ChosenDate < $Tomorrow || $ChosenDate > $LastDate) $Errors["date"] = "Choose a date from tomorrow to 30 days from today.";
                 if (($TimeError = validateScheduleTime($Time)) != "") $Errors["time"] = $TimeError;
                 if (strlen($Notes) > 200) $Errors["notes"] = "Notes must be 200 characters or fewer.";
-                if (!$Errors && $db->addAppointment($Donor, $Request, $Centre, $Date, $Time, $Notes)) $Message = "Appointment added.";
+                if (!$Errors && $db->addAppointment($Donor, $Request, $Centre, $Date, $Time, $Notes, (int)$_SESSION["coordinator_id"])) $Message = "Appointment added.";
                 elseif (!$Errors) $Message = "This donor or centre time is already booked.";
             }
         }

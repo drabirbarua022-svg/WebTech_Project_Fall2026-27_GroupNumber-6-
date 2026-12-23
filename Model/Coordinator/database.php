@@ -1,15 +1,25 @@
 <?php
 class Database
 {
-    private $host = "localhost";
-    private $user = "root";
-    private $pass = "";
-    private $dbname = "section_j";
+    private $host;
+    private $user;
+    private $pass;
+    private $dbname;
+    private $port;
     private $conn;
 
     public function __construct()
     {
-        $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
+        // The settings are read from Model/DbConfig.php, the one settings file the whole project shares.
+        // require (not require_once), so the values are loaded every time a Database object is made.
+        require __DIR__ . "/../DbConfig.php";
+        $this->host = $DB_HOST;
+        $this->user = $DB_USER;
+        $this->pass = $DB_PASS;
+        $this->dbname = $DB_NAME;
+        $this->port = $DB_PORT;
+
+        $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname, $this->port);
         if ($this->conn->connect_error) {
             die("Database Connection failed " . $this->conn->connect_error);
         }
@@ -25,9 +35,10 @@ class Database
 
     public function userExist($username)
     {
-        $sql = "SELECT id FROM users WHERE username = ?";
+        // The staff ID is saved as user_code (and username) in the shared users table
+        $sql = "SELECT id FROM users WHERE user_code = ? OR username = ?";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("s", $username);
+        $stmt->bind_param("ss", $username, $username);
         $stmt->execute();
         $stmt->store_result();
         $exist = $stmt->num_rows() > 0;
@@ -38,9 +49,13 @@ class Database
     public function createCoordinator($name, $staffId, $password)
     {
         $hashpassword = password_hash($password, PASSWORD_DEFAULT);
-        $sql = "INSERT INTO users (name, username, password) VALUES (?, ?, ?)";
+        // Shared users table: role Coordinator, the staff ID as user_code and username, today as start_date
+        date_default_timezone_set("Asia/Dhaka");
+        $startDate = date("Y-m-d");
+        $createdAt = date("Y-m-d H:i:s");
+        $sql = "INSERT INTO users (user_code, name, username, password, role, start_date, created_at) VALUES (?, ?, ?, ?, 'Coordinator', ?, ?)";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("sss", $name, $staffId, $hashpassword);
+        $stmt->bind_param("ssssss", $staffId, $name, $staffId, $hashpassword, $startDate, $createdAt);
         $success = $stmt->execute();
         $stmt->close();
         return $success;
@@ -48,7 +63,8 @@ class Database
 
     public function loginCoordinator($staffId, $password)
     {
-        $sql = "SELECT id, name, username, password FROM users WHERE username = ?";
+        // Only an active Coordinator account can log in here (the Admin can suspend coordinators)
+        $sql = "SELECT id, name, user_code AS username, password FROM users WHERE user_code = ? AND role = 'Coordinator' AND is_active = 1";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $staffId);
         $stmt->execute();
@@ -63,19 +79,19 @@ class Database
     public function getDashboard()
     {
         $data = array("totalDonors" => 0, "availableDonors" => 0, "pendingRequests" => 0, "emergencyRequests" => 0, "recentRequests" => array());
-        $result = $this->conn->query("SELECT COUNT(*) AS total, SUM(available = 1) AS available FROM donors");
+        $result = $this->conn->query("SELECT COUNT(*) AS total, SUM(availability_status = 'Available') AS available FROM donors");
         if ($result) {
             $row = $result->fetch_assoc();
             $data["totalDonors"] = (int)$row["total"];
             $data["availableDonors"] = (int)$row["available"];
         }
-        $result = $this->conn->query("SELECT SUM(status = 'Pending') AS pending, SUM(urgency = 'Emergency') AS emergency FROM requests");
+        $result = $this->conn->query("SELECT SUM(status = 'Pending') AS pending, SUM(urgency = 'Emergency') AS emergency FROM blood_requests");
         if ($result) {
             $row = $result->fetch_assoc();
             $data["pendingRequests"] = (int)$row["pending"];
             $data["emergencyRequests"] = (int)$row["emergency"];
         }
-        $result = $this->conn->query("SELECT id, blood, city, urgency, status FROM requests ORDER BY needed_date ASC LIMIT 5");
+        $result = $this->conn->query("SELECT request_code AS id, blood_group AS blood, city, urgency, status FROM blood_requests ORDER BY date_needed ASC LIMIT 5");
         if ($result) {
             while ($row = $result->fetch_assoc()) {
                 $data["recentRequests"][] = $row;
@@ -86,11 +102,15 @@ class Database
 
     public function findDonors($name, $blood, $city, $available)
     {
-        $sql = "SELECT id, name, blood, city, available, phone FROM donors WHERE name LIKE ? AND blood LIKE ? AND city LIKE ?";
+        // Donors are the users with a donors row; AS keeps the names this page already uses
+        $sql = "SELECT users.user_code AS id, users.name, donors.blood_group AS blood, users.city,
+                       donors.availability_status = 'Available' AS available, users.phone
+                FROM donors JOIN users ON users.id = donors.user_id
+                WHERE users.is_active = 1 AND users.name LIKE ? AND donors.blood_group LIKE ? AND users.city LIKE ?";
         if ($available) {
-            $sql .= " AND available = 1";
+            $sql .= " AND donors.availability_status = 'Available'";
         }
-        $sql .= " ORDER BY name";
+        $sql .= " ORDER BY users.name";
         $stmt = $this->conn->prepare($sql);
         $name = $name === "" ? "%" : "%" . $name . "%";
         $blood = $blood === "" ? "%" : $blood;
@@ -108,7 +128,7 @@ class Database
 
     public function getRequests()
     {
-        $result = $this->conn->query("SELECT id, patient, blood, units, city, hospital, needed_date, urgency, status, remarks FROM requests ORDER BY needed_date ASC");
+        $result = $this->conn->query("SELECT request_code AS id, patient_name AS patient, blood_group AS blood, units, city, hospital, date_needed AS needed_date, urgency, status, coordinator_remarks AS remarks FROM blood_requests ORDER BY date_needed ASC");
         $requests = array();
         if ($result) {
             while ($row = $result->fetch_assoc()) {
@@ -120,7 +140,8 @@ class Database
 
     public function updateRequest($id, $status, $remarks)
     {
-        $sql = "UPDATE requests SET status = ?, remarks = ? WHERE id = ?";
+        // $id is the request code shown on the page, for example REQ-0013
+        $sql = "UPDATE blood_requests SET status = ?, coordinator_remarks = ? WHERE request_code = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("sss", $status, $remarks, $id);
         $success = $stmt->execute() && $stmt->affected_rows > 0;
@@ -130,7 +151,7 @@ class Database
 
     public function getDonorsForSchedule()
     {
-        $result = $this->conn->query("SELECT id, name, blood FROM donors WHERE available = 1 ORDER BY name");
+        $result = $this->conn->query("SELECT users.user_code AS id, users.name, donors.blood_group AS blood FROM donors JOIN users ON users.id = donors.user_id WHERE donors.availability_status = 'Available' AND users.is_active = 1 ORDER BY users.name");
         $rows = array();
         if ($result) {
             while ($row = $result->fetch_assoc()) $rows[] = $row;
@@ -138,32 +159,53 @@ class Database
         return $rows;
     }
 
-    public function addAppointment($donorId, $requestId, $centre, $date, $time, $notes)
+    public function addAppointment($donorId, $requestId, $centre, $date, $time, $notes, $coordinatorId)
     {
-        $valid = $this->conn->prepare("SELECT d.id FROM donors d, requests r WHERE d.id = ? AND d.available = 1 AND r.id = ?");
-        $valid->bind_param("ss", $donorId, $requestId);
+        // The page sends codes (DN-1001, REQ-0013). The appointments table needs their number ids.
+        $valid = $this->conn->prepare("SELECT donors.donor_id FROM donors JOIN users ON users.id = donors.user_id WHERE users.user_code = ? AND donors.availability_status = 'Available' AND users.is_active = 1");
+        $valid->bind_param("s", $donorId);
         $valid->execute();
-        $valid->store_result();
-        $recordsExist = $valid->num_rows() > 0;
+        $donor = $valid->get_result()->fetch_assoc();
         $valid->close();
-        if (!$recordsExist) return false;
-        $check = $this->conn->prepare("SELECT id FROM appointments WHERE (donor_id = ? AND appointment_date = ? AND status = 'Planned') OR (centre = ? AND appointment_date = ? AND appointment_time = ? AND status = 'Planned')");
-        $check->bind_param("sssss", $donorId, $date, $centre, $date, $time);
+        $valid = $this->conn->prepare("SELECT request_id FROM blood_requests WHERE request_code = ?");
+        $valid->bind_param("s", $requestId);
+        $valid->execute();
+        $request = $valid->get_result()->fetch_assoc();
+        $valid->close();
+        if (!$donor || !$request) return false;
+        $donorNumber = $donor["donor_id"];
+        $requestNumber = $request["request_id"];
+        // The donor, or the centre at that time, must not already have an open appointment that day
+        $check = $this->conn->prepare("SELECT appointment_id FROM appointments WHERE (donor_id = ? AND appointment_date = ? AND status IN ('Pending', 'Accepted')) OR (centre = ? AND appointment_date = ? AND appointment_time = ? AND status IN ('Pending', 'Accepted'))");
+        $check->bind_param("issss", $donorNumber, $date, $centre, $date, $time);
         $check->execute();
         $check->store_result();
         $exists = $check->num_rows() > 0;
         $check->close();
         if ($exists) return false;
-        $stmt = $this->conn->prepare("INSERT INTO appointments (donor_id, request_id, centre, appointment_date, appointment_time, notes, status) VALUES (?, ?, ?, ?, ?, ?, 'Planned')");
-        $stmt->bind_param("ssssss", $donorId, $requestId, $centre, $date, $time, $notes);
+        // Status Pending: the donor sees it as an invitation on the Donor Appointments page
+        $stmt = $this->conn->prepare("INSERT INTO appointments (request_id, donor_id, coordinator_id, centre, appointment_date, appointment_time, notes, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending')");
+        $stmt->bind_param("iiissss", $requestNumber, $donorNumber, $coordinatorId, $centre, $date, $time, $notes);
         $success = $stmt->execute();
         $stmt->close();
+        // The requester sees on the Status page that a donor was found
+        if ($success) {
+            $update = $this->conn->prepare("UPDATE blood_requests SET status = 'Donor Matched' WHERE request_id = ?");
+            $update->bind_param("i", $requestNumber);
+            $update->execute();
+            $update->close();
+        }
         return $success;
     }
 
     public function getAppointments()
     {
-        $sql = "SELECT a.id, a.donor_id, d.name AS donor_name, a.request_id, a.centre, a.appointment_date, a.appointment_time, a.status FROM appointments a JOIN donors d ON a.donor_id = d.id ORDER BY a.appointment_date, a.appointment_time";
+        $sql = "SELECT a.appointment_id AS id, u.user_code AS donor_id, u.name AS donor_name, r.request_code AS request_id, a.centre, a.appointment_date, TIME_FORMAT(a.appointment_time, '%H:%i') AS appointment_time, a.status
+                FROM appointments a
+                JOIN donors d ON d.donor_id = a.donor_id
+                JOIN users u ON u.id = d.user_id
+                JOIN blood_requests r ON r.request_id = a.request_id
+                ORDER BY a.appointment_date, a.appointment_time";
         $result = $this->conn->query($sql);
         $rows = array();
         if ($result) {
@@ -174,7 +216,8 @@ class Database
 
     public function cancelAppointment($id)
     {
-        $stmt = $this->conn->prepare("UPDATE appointments SET status = 'Cancelled' WHERE id = ? AND status = 'Planned'");
+        // An invitation can be cancelled while the donor has not donated yet
+        $stmt = $this->conn->prepare("UPDATE appointments SET status = 'Cancelled' WHERE appointment_id = ? AND status IN ('Pending', 'Accepted')");
         $stmt->bind_param("i", $id);
         $success = $stmt->execute();
         $stmt->close();
