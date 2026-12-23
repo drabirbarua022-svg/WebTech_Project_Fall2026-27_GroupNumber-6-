@@ -45,3 +45,6 @@ CREATE TABLE IF NOT EXISTS requester_feedback (
     FOREIGN KEY (requester_id) REFERENCES requesters(requester_id) ON DELETE CASCADE,
     FOREIGN KEY (request_id) REFERENCES blood_requests(request_id) ON DELETE CASCADE
 );
+
+-- Keep request_id optional so logged-in users can submit general feedback.
+ALTER TABLE requester_feedback MODIFY request_id INT NULL;

@@ -131,9 +131,15 @@ class Database
     public function addFeedback($requesterId, $requestId, $rating, $topics, $comment, $recommend)
     {
         $topicsText = implode(", ", $topics);
-        $sql = "INSERT INTO requester_feedback (requester_id,request_id,rating,topics,comment,recommendation) VALUES (?,?,?,?,?,?)";
-        $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("iiisss", $requesterId, $requestId, $rating, $topicsText, $comment, $recommend);
+        if ($requestId === null) {
+            $sql = "INSERT INTO requester_feedback (requester_id,request_id,rating,topics,comment,recommendation) VALUES (?,NULL,?,?,?,?)";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bind_param("iisss", $requesterId, $rating, $topicsText, $comment, $recommend);
+        } else {
+            $sql = "INSERT INTO requester_feedback (requester_id,request_id,rating,topics,comment,recommendation) VALUES (?,?,?,?,?,?)";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bind_param("iiisss", $requesterId, $requestId, $rating, $topicsText, $comment, $recommend);
+        }
         $success = $stmt->execute();
         $stmt->close();
         return $success;

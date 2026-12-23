@@ -48,26 +48,22 @@ The project provides a user-friendly interface for connecting blood donors, bloo
 DonorConnect/
 ├── index.html
 ├── Controller/
-│   ├── LoginController.php
-│   ├── RegistrationController.php
-│   └── Requester*Controller.php
+│   └── Requester/
+│       ├── RegistrationController.php
+│       ├── LoginController.php
+│       ├── LogoutController.php
+│       ├── RequesterRequestController.php
+│       ├── RequesterStatusController.php
+│       └── RequesterFeedbackController.php
 ├── Model/
-│   ├── db.php
-│   ├── Security.php
-│   └── Validation.php
+│   └── Requester/
+│       └── db.php
 ├── View/
-│   ├── Pages/
-│   │   ├── Admin/
-│   │   ├── Coordinator/
-│   │   ├── Donor/
-│   │   └── Requester/
-│   ├── Design/
-│   ├── JS/
-│   │   ├── Admin/
-│   │   ├── Coordinator/
-│   │   ├── Donor/
-│   │   └── Requester/
-│   └── Images/
+│   └── Requester/
+│       ├── Pages/Requester/
+│       ├── Design/
+│       ├── JS/Requester/
+│       └── Images/
 ├── Database/
 │   └── donorconnect.sql
 └── README.md
@@ -86,7 +82,7 @@ The main application follows the faculty's MVC folder pattern: `Controller`, `Mo
 7. Open `http://localhost/DonorConnect/index.html`.
 8. Select the Requester role. Requester pages use PHP, MySQL, sessions and cookies.
 
-The Requester section requires PHP and MySQL. Other group sections remain in their existing frontend implementation. The database connection settings are in `Model/db.php` (default XAMPP settings: user `root`, blank password).
+The Requester section requires PHP and MySQL. Other group sections remain in their existing frontend implementation. The database connection settings are in `Model/Requester/db.php` (default XAMPP settings: user `root`, blank password).
 
 ## Project Status
 

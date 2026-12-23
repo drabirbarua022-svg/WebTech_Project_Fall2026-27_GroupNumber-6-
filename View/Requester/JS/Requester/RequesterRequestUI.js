@@ -1,6 +1,6 @@
 function changeUrgency() {
-    const urgency = document.getElementById("urgency").value;
-    const banner = document.getElementById("urgencyBanner");
+    var urgency = document.getElementById("urgency").value;
+    var banner = document.getElementById("urgencyBanner");
 
     if (urgency === "Normal") {
         banner.textContent = "Normal: Your request will be processed normally.";
@@ -18,8 +18,8 @@ function changeUrgency() {
 }
 
 function updateNotesCounter() {
-    const notes = document.getElementById("requestNotes").value;
-    const counter = document.getElementById("notesCounter");
+    var notes = document.getElementById("requestNotes").value;
+    var counter = document.getElementById("notesCounter");
 
     counter.textContent = notes.length + "/200 characters";
 

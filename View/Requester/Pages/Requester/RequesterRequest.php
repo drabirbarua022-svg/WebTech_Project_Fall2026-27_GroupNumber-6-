@@ -1,4 +1,4 @@
-<?php include "../../../Controller/RequesterRequestController.php"; ?>
+<?php include "../../../../Controller/Requester/RequesterRequestController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
     </header>
 
     <nav class="topnav">
-        <a href="../../../index.html">Home</a>
+        <a href="../../../../index.html">Home</a>
         <a href="RequesterRequest.php">Request Blood</a>
         <a href="RequesterStatus.php">Request Status</a>
         <a href="RequesterFeedback.php">Feedback</a>

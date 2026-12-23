@@ -1,13 +1,13 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const commentBox = document.getElementById("feedbackComment");
-    const counter = document.getElementById("feedbackCounter");
+    var commentBox = document.getElementById("feedbackComment");
+    var counter = document.getElementById("feedbackCounter");
 
     if (!commentBox || !counter) {
         return;
     }
 
     function updateFeedbackCounter() {
-        const currentLength = commentBox.value.length;
+        var currentLength = commentBox.value.length;
         counter.textContent = currentLength + "/300 characters";
 
         if (currentLength > 270) {

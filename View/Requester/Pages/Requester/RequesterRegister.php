@@ -1,4 +1,4 @@
-<?php include "../../../Controller/RegistrationController.php"; ?>
+<?php include "../../../../Controller/Requester/RegistrationController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
     </header>
     
     <nav class="topnav">
-        <a href="../../../index.html">Home</a>
+        <a href="../../../../index.html">Home</a>
         <a href="RequesterRegister.php" class="active">Register</a>
         <a href="RequesterLogin.php">Login</a>
     </nav>
@@ -49,7 +49,7 @@
                                        name="requesterName"
                                        placeholder="Enter your full name">
 
-                                <p class="error" id="requesterNameError"></p>
+                                <p class="error" id="requesterNameError"><?php echo htmlspecialchars($NameError); ?></p>
                             </td>
                         </tr>
 
@@ -63,7 +63,7 @@
                                        name="requesterEmail"
                                        placeholder="example@example.com">
 
-                                <p class="error" id="requesterEmailError"></p>
+                                <p class="error" id="requesterEmailError"><?php echo htmlspecialchars($EmailError); ?></p>
                             </td>
                         </tr>
 
@@ -77,7 +77,7 @@
                                        name="requesterPhone"
                                        placeholder="01XXXXXXXXX">
 
-                                <p class="error" id="requesterPhoneError"></p>
+                                <p class="error" id="requesterPhoneError"><?php echo htmlspecialchars($PhoneError); ?></p>
                             </td>
                         </tr>
 
@@ -96,7 +96,7 @@
 
                                 </select>
 
-                                <p class="error" id="requesterTypeError"></p>
+                                <p class="error" id="requesterTypeError"><?php echo htmlspecialchars($TypeError); ?></p>
                             </td>
                         </tr>
 
@@ -128,7 +128,7 @@
 
                                 </select>
 
-                                <p class="error" id="requesterCityError"></p>
+                                <p class="error" id="requesterCityError"><?php echo htmlspecialchars($CityError); ?></p>
                             </td>
                         </tr>
 
@@ -142,7 +142,7 @@
                                        name="requesterAddress"
                                        placeholder="Enter your address">
 
-                                <p class="error" id="requesterAddressError"></p>
+                                <p class="error" id="requesterAddressError"><?php echo htmlspecialchars($AddressError); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -164,7 +164,7 @@
                                        name="requesterUsername"
                                        placeholder="Choose a username">
 
-                                <p class="error" id="requesterUsernameError"></p>
+                                <p class="error" id="requesterUsernameError"><?php echo htmlspecialchars($UserNameError); ?></p>
                             </td>
                         </tr>
 
@@ -179,7 +179,7 @@
                                        placeholder="Enter password"
                                        >
 
-                                <p class="error" id="requesterPasswordError"></p>
+                                <p class="error" id="requesterPasswordError"><?php echo htmlspecialchars($PasswordError); ?></p>
                             </td>
                         </tr>
 
@@ -194,7 +194,7 @@
                                        placeholder="Confirm password"
                                        >
 
-                                <p class="error" id="confirmPasswordError"></p>
+                                <p class="error" id="confirmPasswordError"><?php echo htmlspecialchars($ConfirmPasswordError); ?></p>
 
                                 
                             </td>
@@ -217,7 +217,7 @@
                                     I agree to the terms and conditions of DonorConnect.
                                 </label>
 
-                                <p class="error" id="termsCheckboxError"></p>
+                                <p class="error" id="termsCheckboxError"><?php echo htmlspecialchars($TermsError); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -241,7 +241,7 @@
 
          
             <div id="requesterRegisterMessage" class="message">
-                <?php foreach ($Errors as $Error) echo htmlspecialchars($Error) . "<br>"; ?>
+                <?php echo isset($Message) ? htmlspecialchars($Message) : ""; ?>
             </div>
 
             <div id="requesterSummary" class="card" hidden>

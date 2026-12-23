@@ -1,4 +1,4 @@
-<?php include "../../../Controller/LoginController.php"; ?>
+<?php include "../../../../Controller/Requester/LoginController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
     </header>
 
     <nav class="topnav">
-        <a href="../../../index.html">Home</a>
+        <a href="../../../../index.html">Home</a>
         <a href="RequesterRegister.php">Register</a>
         <a href="RequesterLogin.php">Login</a>
     </nav>
@@ -116,7 +116,7 @@
 
 <script>
 function changeLoginMethod() {
-    const method = document.querySelector('input[name="loginMethod"]:checked').value;
+    var method = document.querySelector('input[name="loginMethod"]:checked').value;
     document.getElementById("loginInputLabel").textContent = method === "email" ? "Email Address:" : "Phone Number:";
     document.getElementById("loginInput").placeholder = method === "email" ? "example@example.com" : "01XXXXXXXXX";
 }

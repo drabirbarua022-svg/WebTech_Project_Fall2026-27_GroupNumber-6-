@@ -1,4 +1,4 @@
-<?php include "../../../Controller/RequesterFeedbackController.php"; ?>
+<?php include "../../../../Controller/Requester/RequesterFeedbackController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
     </header>
 
     <nav class="topnav">
-        <a href="../../../index.html">Home</a>
+        <a href="../../../../index.html">Home</a>
         <a href="RequesterRequest.php">Request Blood</a>
         <a href="RequesterStatus.php">Request Status</a>
         <a href="RequesterFeedback.php">Feedback</a>
@@ -114,7 +114,7 @@
                             <td>
                                 <textarea id="feedbackComment" name="feedbackComment"
                                           maxlength="300"
-                                          oninput="updateFeedbackCounter()"></textarea>
+></textarea>
 
                                 <p id="feedbackCounter">0/300 characters</p>
                                 <p class="error" id="feedbackCommentError"></p>

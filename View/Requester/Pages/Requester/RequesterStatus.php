@@ -1,4 +1,4 @@
-<?php include "../../../Controller/RequesterStatusController.php"; ?>
+<?php include "../../../../Controller/Requester/RequesterStatusController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
     </header>
 
     <nav class="topnav">
-        <a href="../../../index.html">Home</a>
+        <a href="../../../../index.html">Home</a>
         <a href="RequesterRequest.php">Request Blood</a>
         <a href="RequesterStatus.php">Request Status</a>
         <a href="RequesterFeedback.php">Feedback</a>
@@ -92,7 +92,6 @@
                         <h3><?php echo htmlspecialchars($Request["request_code"]); ?></h3>
                         <p>Blood Group: <?php echo htmlspecialchars($Request["blood_group"]); ?> | Units: <?php echo (int)$Request["units"]; ?> | Hospital: <?php echo htmlspecialchars($Request["hospital"]); ?> | City: <?php echo htmlspecialchars($Request["city"]); ?></p>
                         <p>Status: <strong><?php echo htmlspecialchars($Request["status"]); ?></strong></p>
-                        <?php if ($Request["status"] == "Pending") { ?><a class="btn" href="?cancel=<?php echo (int)$Request["request_id"]; ?>">Cancel Request</a><?php } ?>
                     </div>
                 <?php } ?>
                 <?php if (count($Requests) == 0) echo "<p>No requests found.</p>"; ?>

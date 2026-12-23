@@ -216,3 +216,8 @@ legend {
 [hidden] {
     display: none !important;
 }
+
+
+.success {
+    color: #237A4B;
+}
