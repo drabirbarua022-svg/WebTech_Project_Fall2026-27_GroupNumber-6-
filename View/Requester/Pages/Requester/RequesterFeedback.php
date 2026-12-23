@@ -1,3 +1,4 @@
+<?php include "../../../../Controller/Requester/RequesterFeedbackController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,12 +17,11 @@
     </header>
 
     <nav class="topnav">
-        <a href="../../index.html">Home</a>
-        <a href="RequesterRegister.html">Register</a>
-        <a href="RequesterLogin.html">Login</a>
-        <a href="RequesterRequest.html">Blood Request</a>
-        <a href="RequesterStatus.html">Request Status</a>
-        <a href="RequesterFeedback.html">Feedback</a>
+        <a href="../../../../index.html">Home</a>
+        <a href="RequesterRequest.php">Request Blood</a>
+        <a href="RequesterStatus.php">Request Status</a>
+        <a href="RequesterFeedback.php">Feedback</a>
+        <a href="RequesterLogout.php">Logout</a>
     </nav>
 
     <main class="container">
@@ -30,9 +30,7 @@
             <h2>Give Feedback</h2>
             <p>Share your experience with DonorConnect.</p>
 
-            <form id="feedbackForm"
-                  onsubmit="return validateFeedback()"
-                  novalidate>
+            <form id="feedbackForm" method="post" action="">
 
                 <fieldset>
                     <legend>Feedback Information</legend>
@@ -40,11 +38,16 @@
                     <table>
                         <tr>
                             <td>
-                                <label for="completedRequest">Completed Request:</label>
+                                <label for="completedRequest">Related Request (Optional):</label>
                             </td>
                             <td>
-                                <select id="completedRequest">
-                                    <option value="">Select Request ID</option>
+                                <select id="completedRequest" name="completedRequest">
+                                    <option value="">General Feedback (No Request)</option>
+                                    <?php foreach ($RequesterRequests as $RequesterRequest) { ?>
+                                        <option value="<?php echo (int)$RequesterRequest["request_id"]; ?>">
+                                            <?php echo htmlspecialchars($RequesterRequest["request_code"] . " - " . $RequesterRequest["status"], ENT_QUOTES, "UTF-8"); ?>
+                                        </option>
+                                    <?php } ?>
                                 </select>
                                 <p class="error" id="completedRequestError"></p>
                             </td>
@@ -55,7 +58,7 @@
                                 <label for="rating">Rating:</label>
                             </td>
                             <td>
-                                <select id="rating" onchange="showRating()">
+                                <select id="rating" name="rating">
                                     <option value="">Select Rating</option>
                                     <option value="1">1 Star</option>
                                     <option value="2">2 Stars</option>
@@ -75,28 +78,28 @@
                             </td>
                             <td>
                                 <label>
-                                    <input type="checkbox" name="topic" value="Website Experience">
+                                    <input type="checkbox" name="topic[]" value="Website Experience">
                                     Website Experience
                                 </label>
 
                                 <br>
 
                                 <label>
-                                    <input type="checkbox" name="topic" value="Communication">
+                                    <input type="checkbox" name="topic[]" value="Communication">
                                     Communication
                                 </label>
 
                                 <br>
 
                                 <label>
-                                    <input type="checkbox" name="topic" value="Response Time">
+                                    <input type="checkbox" name="topic[]" value="Response Time">
                                     Response Time
                                 </label>
 
                                 <br>
 
                                 <label>
-                                    <input type="checkbox" name="topic" value="Overall Service">
+                                    <input type="checkbox" name="topic[]" value="Overall Service">
                                     Overall Service
                                 </label>
 
@@ -109,9 +112,9 @@
                                 <label for="feedbackComment">Comments:</label>
                             </td>
                             <td>
-                                <textarea id="feedbackComment"
+                                <textarea id="feedbackComment" name="feedbackComment"
                                           maxlength="300"
-                                          oninput="updateFeedbackCounter()"></textarea>
+></textarea>
 
                                 <p id="feedbackCounter">0/300 characters</p>
                                 <p class="error" id="feedbackCommentError"></p>
@@ -146,7 +149,7 @@
                         Submit Feedback
                     </button>
 
-                    <p class="message" id="feedbackMessage"></p>
+                    <p class="message"><?php echo htmlspecialchars($Message); ?></p>
 
                 </fieldset>
 
@@ -156,9 +159,14 @@
         <section class="card">
             <h2>Submitted Feedback</h2>
 
-            <h3>Average Rating: <span id="averageRating">0</span>/5</h3>
+            <h3>Average Rating: <span><?php echo htmlspecialchars((string)$AverageRating); ?></span>/5</h3>
 
-            <div id="feedbackList"></div>
+            <div id="feedbackList">
+                <?php foreach ($Feedbacks as $Feedback) { ?>
+                    <div class="card"><p>Request: <?php echo htmlspecialchars($Feedback["request_code"] ?? "General Feedback", ENT_QUOTES, "UTF-8"); ?></p><p>Rating: <?php echo (int)$Feedback["rating"]; ?>/5</p><p>Topics: <?php echo htmlspecialchars($Feedback["topics"]); ?></p><p><?php echo htmlspecialchars($Feedback["comment"]); ?></p><p>Recommend: <?php echo htmlspecialchars($Feedback["recommendation"]); ?></p></div>
+                <?php } ?>
+                <?php if (count($Feedbacks) == 0) echo "<p>No feedback submitted yet.</p>"; ?>
+            </div>
         </section>
 
     </main>
@@ -167,7 +175,9 @@
         <p>&copy; 2026 DonorConnect. All rights reserved.</p>
     </footer>
 
-    <script src="../../JS/Requester/RequesterFeedback.js"></script>
+    
+
+    <script src="../../JS/Requester/RequesterFeedbackCounter.js"></script>
 
 </body>
 </html>

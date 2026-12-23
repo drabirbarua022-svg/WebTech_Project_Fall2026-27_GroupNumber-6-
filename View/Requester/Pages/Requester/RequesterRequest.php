@@ -1,3 +1,4 @@
+<?php include "../../../../Controller/Requester/RequesterRequestController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,10 +17,11 @@
     </header>
 
     <nav class="topnav">
-        <a href="../../index.html">Home</a>
-        <a href="RequesterRegister.html">Register</a>
-        <a href="RequesterLogin.html">Login</a>
-        <a href="RequesterRequest.html">Blood Request</a>
+        <a href="../../../../index.html">Home</a>
+        <a href="RequesterRequest.php">Request Blood</a>
+        <a href="RequesterStatus.php">Request Status</a>
+        <a href="RequesterFeedback.php">Feedback</a>
+        <a href="RequesterLogout.php">Logout</a>
     </nav>
 
     <main class="container">
@@ -32,9 +34,7 @@
                 Please select the urgency of your request.
             </div>
 
-            <form id="bloodRequestForm"
-                  onsubmit="return validateBloodRequest()"
-                  novalidate>
+            <form id="bloodRequestForm" method="post" action="">
 
                 <fieldset>
                     <legend>Patient Information</legend>
@@ -45,7 +45,7 @@
                                 <label for="patientName">Patient Reference Name:</label>
                             </td>
                             <td>
-                                <input type="text" id="patientName">
+                                <input type="text" id="patientName" name="patientName">
                                 <p class="error" id="patientNameError"></p>
                             </td>
                         </tr>
@@ -55,7 +55,7 @@
                                 <label for="bloodGroup">Blood Group:</label>
                             </td>
                             <td>
-                                <select id="bloodGroup">
+                                <select id="bloodGroup" name="bloodGroup">
                                     <option value="">Select Blood Group</option>
                                     <option value="A+">A+</option>
                                     <option value="A-">A-</option>
@@ -75,7 +75,7 @@
                                 <label for="units">Units Required:</label>
                             </td>
                             <td>
-                                <input type="number" id="units" min="1" max="6">
+                                <input type="number" id="units" name="units" min="1" max="6">
                                 <p class="error" id="unitsError"></p>
                             </td>
                         </tr>
@@ -91,7 +91,7 @@
                                 <label for="hospitalName">Hospital Name:</label>
                             </td>
                             <td>
-                                <input type="text" id="hospitalName">
+                                <input type="text" id="hospitalName" name="hospitalName">
                                 <p class="error" id="hospitalNameError"></p>
                             </td>
                         </tr>
@@ -101,7 +101,7 @@
                                 <label for="requestCity">City:</label>
                             </td>
                             <td>
-                                <select id="requestCity">
+                                <select id="requestCity" name="requestCity">
                                     <option value="">Select City</option>
                                     <option value="Dhaka">Dhaka</option>
                                     <option value="Chattogram">Chattogram</option>
@@ -121,7 +121,7 @@
                                 <label for="dateNeeded">Date Needed:</label>
                             </td>
                             <td>
-                                <input type="date" id="dateNeeded">
+                                <input type="date" id="dateNeeded" name="dateNeeded">
                                 <p class="error" id="dateNeededError"></p>
                             </td>
                         </tr>
@@ -137,7 +137,7 @@
                                 <label for="urgency">Urgency:</label>
                             </td>
                             <td>
-                                <select id="urgency" onchange="changeUrgency()">
+                                <select id="urgency" name="urgency" onchange="changeUrgency()">
                                     <option value="">Select Urgency</option>
                                     <option value="Normal">Normal</option>
                                     <option value="Urgent">Urgent</option>
@@ -152,7 +152,7 @@
                                 <label for="contactPhone">Contact Phone:</label>
                             </td>
                             <td>
-                                <input type="text" id="contactPhone">
+                                <input type="text" id="contactPhone" name="contactPhone">
                                 <p class="error" id="contactPhoneError"></p>
                             </td>
                         </tr>
@@ -162,7 +162,7 @@
                                 <label for="requestNotes">Additional Notes:</label>
                             </td>
                             <td>
-                                <textarea id="requestNotes"
+                                <textarea id="requestNotes" name="requestNotes"
                                           maxlength="200"
                                           oninput="updateNotesCounter()"></textarea>
 
@@ -177,7 +177,7 @@
                     <legend>Consent</legend>
 
                     <label>
-                        <input type="checkbox" id="requestConsent">
+                        <input type="checkbox" id="requestConsent" name="requestConsent">
                         I confirm that the information provided is correct.
                     </label>
 
@@ -186,7 +186,7 @@
 
                 <button type="submit" class="btn">Submit Blood Request</button>
 
-                <p class="message" id="requestMessage"></p>
+                <p class="message"><?php echo htmlspecialchars($Message); ?></p>
 
             </form>
         </section>
@@ -206,7 +206,14 @@
                     </tr>
                 </thead>
 
-                <tbody id="requestTableBody">
+                <tbody>
+                    <?php
+                    $db = new Database();
+                    $MyRequests = $db->getRequesterRequests($_SESSION["requester_id"]);
+                    foreach ($MyRequests as $Request) {
+                        echo "<tr><td>" . htmlspecialchars($Request["request_code"]) . "</td><td>" . htmlspecialchars($Request["blood_group"]) . "</td><td>" . (int)$Request["units"] . "</td><td>" . htmlspecialchars($Request["hospital"]) . "</td><td>" . htmlspecialchars($Request["urgency"]) . "</td><td>" . htmlspecialchars($Request["status"]) . "</td></tr>";
+                    }
+                    ?>
                 </tbody>
             </table>
         </section>
@@ -217,7 +224,8 @@
         <p>&copy; 2026 DonorConnect. All rights reserved.</p>
     </footer>
 
-    <script src="../../JS/Requester/RequesterRequest.js"></script>
+    
 
+<script src="../../JS/Requester/RequesterRequestUI.js"></script>
 </body>
 </html>

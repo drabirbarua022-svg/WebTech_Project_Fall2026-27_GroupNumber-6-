@@ -1,3 +1,4 @@
+<?php include "../../../../Controller/Requester/RegistrationController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,12 +17,9 @@
     </header>
     
     <nav class="topnav">
-        <a href="../../index.html">Home</a>
-        <a href="RequesterRegister.html" class="active">Register</a>
-        <a href="RequesterLogin.html">Login</a>
-        <a href="RequesterRequest.html">Request Blood</a>
-        <a href="RequesterStatus.html">Request Status</a>
-        <a href="RequesterFeedback.html">Feedback</a>
+        <a href="../../../../index.html">Home</a>
+        <a href="RequesterRegister.php" class="active">Register</a>
+        <a href="RequesterLogin.php">Login</a>
     </nav>
 
     
@@ -34,9 +32,7 @@
                 Register with DonorConnect to request blood when needed.
             </p>
 
-            <form id="requesterRegisterForm"
-                  onsubmit="return validateRequesterRegister()"
-                  novalidate>
+            <form id="requesterRegisterForm" method="post" action="">
 
                 
                 <fieldset>
@@ -53,7 +49,7 @@
                                        name="requesterName"
                                        placeholder="Enter your full name">
 
-                                <p class="error" id="requesterNameError"></p>
+                                <p class="error" id="requesterNameError"><?php echo htmlspecialchars($NameError); ?></p>
                             </td>
                         </tr>
 
@@ -67,7 +63,7 @@
                                        name="requesterEmail"
                                        placeholder="example@example.com">
 
-                                <p class="error" id="requesterEmailError"></p>
+                                <p class="error" id="requesterEmailError"><?php echo htmlspecialchars($EmailError); ?></p>
                             </td>
                         </tr>
 
@@ -81,7 +77,7 @@
                                        name="requesterPhone"
                                        placeholder="01XXXXXXXXX">
 
-                                <p class="error" id="requesterPhoneError"></p>
+                                <p class="error" id="requesterPhoneError"><?php echo htmlspecialchars($PhoneError); ?></p>
                             </td>
                         </tr>
 
@@ -92,30 +88,15 @@
                             <td>
                                 <select id="requesterType"
                                         name="requesterType"
-                                        onchange="toggleOrganisationField()">
+>
 
                                     <option value="">Select requester type</option>
                                     <option value="Individual">Individual</option>
                                     <option value="Hospital staff">Hospital staff</option>
-                                    <option value="Organisation">Organisation</option>
 
                                 </select>
 
-                                <p class="error" id="requesterTypeError"></p>
-                            </td>
-                        </tr>
-
-                        <tr id="organisationRow" hidden>
-                            <td>
-                                <label for="organisationName">Organisation Name:</label>
-                            </td>
-                            <td>
-                                <input type="text"
-                                       id="organisationName"
-                                       name="organisationName"
-                                       placeholder="Enter organisation name">
-
-                                <p class="error" id="organisationNameError"></p>
+                                <p class="error" id="requesterTypeError"><?php echo htmlspecialchars($TypeError); ?></p>
                             </td>
                         </tr>
 
@@ -147,7 +128,7 @@
 
                                 </select>
 
-                                <p class="error" id="requesterCityError"></p>
+                                <p class="error" id="requesterCityError"><?php echo htmlspecialchars($CityError); ?></p>
                             </td>
                         </tr>
 
@@ -161,7 +142,7 @@
                                        name="requesterAddress"
                                        placeholder="Enter your address">
 
-                                <p class="error" id="requesterAddressError"></p>
+                                <p class="error" id="requesterAddressError"><?php echo htmlspecialchars($AddressError); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -183,7 +164,7 @@
                                        name="requesterUsername"
                                        placeholder="Choose a username">
 
-                                <p class="error" id="requesterUsernameError"></p>
+                                <p class="error" id="requesterUsernameError"><?php echo htmlspecialchars($UserNameError); ?></p>
                             </td>
                         </tr>
 
@@ -196,9 +177,9 @@
                                        id="requesterPassword"
                                        name="requesterPassword"
                                        placeholder="Enter password"
-                                       oninput="checkPasswordMatch()">
+                                       >
 
-                                <p class="error" id="requesterPasswordError"></p>
+                                <p class="error" id="requesterPasswordError"><?php echo htmlspecialchars($PasswordError); ?></p>
                             </td>
                         </tr>
 
@@ -211,11 +192,11 @@
                                        id="confirmPassword"
                                        name="confirmPassword"
                                        placeholder="Confirm password"
-                                       oninput="checkPasswordMatch()">
+                                       >
 
-                                <p class="error" id="confirmPasswordError"></p>
+                                <p class="error" id="confirmPasswordError"><?php echo htmlspecialchars($ConfirmPasswordError); ?></p>
 
-                                <p id="passwordMatchMessage"></p>
+                                
                             </td>
                         </tr>
                     </table>
@@ -236,7 +217,7 @@
                                     I agree to the terms and conditions of DonorConnect.
                                 </label>
 
-                                <p class="error" id="termsCheckboxError"></p>
+                                <p class="error" id="termsCheckboxError"><?php echo htmlspecialchars($TermsError); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -259,7 +240,8 @@
             </form>
 
          
-            <div id="requesterRegisterMessage" class="message" hidden>
+            <div id="requesterRegisterMessage" class="message">
+                <?php echo isset($Message) ? htmlspecialchars($Message) : ""; ?>
             </div>
 
             <div id="requesterSummary" class="card" hidden>
@@ -272,7 +254,7 @@
 
             <p class="requester-login-link">
                 Already registered?
-                <a href="RequesterLogin.html">Login here</a>
+                <a href="RequesterLogin.php">Login here</a>
             </p>
 
         </div>
@@ -289,8 +271,8 @@
 
     
    
-<script src="../../JS/Common.js"></script>
-<script src="../../JS/Requester/RequesterRegister.js"></script>
+
+<script src="../../JS/Requester/CheckUser.js"></script>
 </body>
 </html>
 

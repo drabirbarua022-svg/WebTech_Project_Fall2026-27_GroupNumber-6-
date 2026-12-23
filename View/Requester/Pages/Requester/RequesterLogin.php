@@ -1,3 +1,4 @@
+<?php include "../../../../Controller/Requester/LoginController.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,9 +17,9 @@
     </header>
 
     <nav class="topnav">
-        <a href="../../index.html">Home</a>
-        <a href="RequesterRegister.html">Register</a>
-        <a href="RequesterLogin.html">Login</a>
+        <a href="../../../../index.html">Home</a>
+        <a href="RequesterRegister.php">Register</a>
+        <a href="RequesterLogin.php">Login</a>
     </nav>
 
     <main class="container">
@@ -27,9 +28,7 @@
             <h2>Requester Login</h2>
             <p>Login to access your blood request account.</p>
 
-            <form id="requesterLoginForm"
-                  onsubmit="return validateRequesterLogin()"
-                  novalidate>
+            <form id="requesterLoginForm" method="post" action="">
 
                 <fieldset>
                     <legend>Login Information</legend>
@@ -44,7 +43,7 @@
                                     <input type="radio"
                                            name="loginMethod"
                                            value="email"
-                                           checked
+                                           <?php if ($LoginMethod == "email") echo "checked"; ?>
                                            onchange="changeLoginMethod()">
                                     Email
                                 </label>
@@ -53,6 +52,7 @@
                                     <input type="radio"
                                            name="loginMethod"
                                            value="phone"
+                                           <?php if ($LoginMethod == "phone") echo "checked"; ?>
                                            onchange="changeLoginMethod()">
                                     Phone
                                 </label>
@@ -70,7 +70,7 @@
                             <td>
                                 <input type="text"
                                        id="loginInput"
-                                       name="loginInput"
+                                       name="loginInput" value="<?php echo htmlspecialchars($LoginInput); ?>"
                                        placeholder="example@example.com">
 
                                 <p class="error" id="loginInputError"></p>
@@ -96,15 +96,10 @@
                         Login
                     </button>
 
-                    <button type="button"
-                            id="continueButton"
-                            class="btn"
-                            hidden
-                            onclick="continueRequesterLogin()">
-                        Continue
-                    </button>
+                    <label><input type="checkbox" name="remember" value="1" <?php if ($Remember) echo "checked"; ?>> Remember Me</label>
 
-                    <p class="error" id="requesterLoginMessage"></p>
+                    <p class="error"><?php echo htmlspecialchars($Message); ?></p>
+                    <?php if (isset($_GET["registered"])) echo "<p class=message>Registration successful. Please log in.</p>"; ?>
 
                 </fieldset>
 
@@ -117,7 +112,14 @@
         <p>&copy; 2026 DonorConnect. All rights reserved.</p>
     </footer>
 
-    <script src="../../JS/Requester/RequesterLogin.js"></script>
+    
 
+<script>
+function changeLoginMethod() {
+    var method = document.querySelector('input[name="loginMethod"]:checked').value;
+    document.getElementById("loginInputLabel").textContent = method === "email" ? "Email Address:" : "Phone Number:";
+    document.getElementById("loginInput").placeholder = method === "email" ? "example@example.com" : "01XXXXXXXXX";
+}
+</script>
 </body>
 </html>
