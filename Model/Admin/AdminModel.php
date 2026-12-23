@@ -5,13 +5,14 @@ class AdminModel
 {
     private $pdo;
 
-    // The admin module connects to its own database: donorconnect (Database/donorconnect.sql).
-    // So it does not depend on Models/database.php of the other modules.
+    // The connection settings (host, port, database name, user, password) come from
+    // Model/DbConfig.php, the one settings file the whole project shares.
     public function __construct()
     {
-        $dsn  = "mysql:host=localhost;dbname=donorconnect;charset=utf8mb4";
-        $user = "root";     // XAMPP default
-        $pass = "";         // XAMPP default: no password
+        require __DIR__ . "/../DbConfig.php";
+        $dsn  = "mysql:host=" . $DB_HOST . ";port=" . $DB_PORT . ";dbname=" . $DB_NAME . ";charset=utf8mb4";
+        $user = $DB_USER;
+        $pass = $DB_PASS;
 
         try {
             $this->pdo = new PDO($dsn, $user, $pass);
@@ -105,19 +106,59 @@ class AdminModel
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Requesters have their own login table (Requester module), so they are read from requesters.
+        // Their code is REQ- and 4000 + requester_id, for example REQ-4001.
+        if ($role == '' || $role == 'Requester') {
+            $sql = "SELECT CONCAT('REQ-', 4000 + requester_id) AS user_code, name, email, 'Requester' AS role, city, is_active
+                    FROM requesters WHERE requester_id > 0";
+            $params = [];
+            if ($search != '') {
+                $sql = $sql . " AND (CONCAT('REQ-', 4000 + requester_id) LIKE ? OR name LIKE ? OR email LIKE ?)";
+                $like = "%" . $search . "%";
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+            if ($status == 'Active') {
+                $sql = $sql . " AND is_active = 1";
+            }
+            if ($status == 'Inactive') {
+                $sql = $sql . " AND is_active = 0";
+            }
+            $sql = $sql . " ORDER BY requester_id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            $users = array_merge($users, $stmt->fetchAll(PDO::FETCH_ASSOC));
+        }
+        return $users;
     }
 
     public function countAllUsers()
     {
-        return $this->pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+        $users = $this->pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+        $requesters = $this->pdo->query("SELECT COUNT(*) FROM requesters")->fetchColumn();
+        return $users + $requesters;
     }
 
     public function findUserByCode($code)
     {
         $stmt = $this->pdo->prepare("SELECT id, user_code, name, role, is_active FROM users WHERE user_code = ?");
         $stmt->execute([$code]);
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Not in users: a requester code such as REQ-4001 means requester_id 1
+        if (!$user && substr($code, 0, 4) == 'REQ-') {
+            $requesterId = (int)substr($code, 4) - 4000;
+            $stmt = $this->pdo->prepare(
+                "SELECT requester_id AS id, CONCAT('REQ-', 4000 + requester_id) AS user_code, name, 'Requester' AS role, is_active
+                 FROM requesters WHERE requester_id = ?");
+            $stmt->execute([$requesterId]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        }
+        return $user;
     }
 
     public function findUserByEmail($email)
@@ -156,6 +197,13 @@ class AdminModel
         }
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$code]);
+
+        // No users row changed: a requester code such as REQ-4001 is saved in requesters
+        if ($stmt->rowCount() == 0 && substr($code, 0, 4) == 'REQ-') {
+            $requesterId = (int)substr($code, 4) - 4000;
+            $stmt = $this->pdo->prepare("UPDATE requesters SET is_active = ? WHERE requester_id = ?");
+            $stmt->execute([$status, $requesterId]);
+        }
     }
 
     // ================= dashboard =================
@@ -183,6 +231,16 @@ class AdminModel
             if ($row['role'] == 'Coordinator') {
                 $numbers['coordinators'] = $numbers['coordinators'] + 1;
             }
+            if ($row['is_active'] == 0) {
+                $numbers['inactive'] = $numbers['inactive'] + 1;
+            }
+        }
+
+        // Requesters are counted from their own table (Requester module)
+        $stmt = $this->pdo->query("SELECT is_active FROM requesters");
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as $row) {
+            $numbers['requesters'] = $numbers['requesters'] + 1;
             if ($row['is_active'] == 0) {
                 $numbers['inactive'] = $numbers['inactive'] + 1;
             }
@@ -307,7 +365,8 @@ class AdminModel
 
     public function feedbackSummary($from, $to)
     {
-        $stmt = $this->pdo->prepare("SELECT rating, would_recommend FROM feedback WHERE created_at >= ? AND created_at <= ?");
+        // The Requester module saves feedback in requester_feedback; recommendation is 'Yes' or 'No'
+        $stmt = $this->pdo->prepare("SELECT rating, recommendation FROM requester_feedback WHERE created_at >= ? AND created_at <= ?");
         $stmt->execute([$from . " 00:00:00", $to . " 23:59:59"]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -316,7 +375,7 @@ class AdminModel
         $recommend = 0;
         foreach ($rows as $row) {
             $sum = $sum + $row['rating'];
-            if ($row['would_recommend'] == 1) {
+            if ($row['recommendation'] == 'Yes') {
                 $recommend = $recommend + 1;
             }
         }
