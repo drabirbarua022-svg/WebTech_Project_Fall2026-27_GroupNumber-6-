@@ -1,95 +1,6 @@
-// Donor Profile script (DonorProfile.html)
-
-// Fictional donor used for the demonstration
-const donor = {
-    id: "DN-1001",
-    name: "Tasnim",
-    bloodGroup: "AB+",
-    city: "Dhaka",
-    phone: "01700000000",
-    email: "tasnim@example.com",
-    availability: "Available"
-};
-
-// Fictional donation records. Total donations is counted from this array.
-const donationHistory = [
-    { date: "18 Jul 2026", centre: "Dhaka Central Blood Centre", type: "Whole Blood", status: "Completed" },
-    { date: "02 Mar 2026", centre: "Mirpur Community Blood Centre", type: "Whole Blood", status: "Completed" },
-    { date: "21 Oct 2025", centre: "Dhaka Central Blood Centre", type: "Platelets", status: "Completed" },
-    { date: "09 May 2025", centre: "Uttara Donation Centre", type: "Whole Blood", status: "Completed" }
-];
-
-// ---------- Showing the profile ----------
-
-// Fills the welcome line, the statistics cards and the profile card
-function showProfile() {
-    const totalDonations = donationHistory.length;
-    const availabilityBadge = document.getElementById("StatAvailability");
-
-    document.getElementById("WelcomeName").textContent = donor.name;
-
-    // Statistics cards
-    document.getElementById("StatBloodGroup").textContent = donor.bloodGroup;
-    document.getElementById("StatDonations").textContent = totalDonations;
-    availabilityBadge.textContent = donor.availability;
-
-    if (donor.availability === "Available") {
-        availabilityBadge.className = "badge badge-success";
-    } else {
-        availabilityBadge.className = "badge badge-neutral";
-    }
-
-    // Profile card
-    document.getElementById("ProfileInitial").textContent = donor.name[0];
-    document.getElementById("ProfileName").textContent = donor.name;
-    document.getElementById("ProfileID").textContent = donor.id;
-    document.getElementById("ProfileBloodGroup").textContent = donor.bloodGroup;
-    document.getElementById("ProfileCity").textContent = donor.city;
-    document.getElementById("ProfilePhone").textContent = donor.phone;
-    document.getElementById("ProfileEmail").textContent = donor.email;
-    document.getElementById("ProfileDonations").textContent = totalDonations;
-}
-
-// Creates one table cell holding plain text
-function makeCell(text) {
-    const cell = document.createElement("td");
-    cell.textContent = text;
-    return cell;
-}
-
-// Builds one table row for every record in the history array
-function showHistory() {
-    const tableBody = document.getElementById("HistoryBody");
-
-    // When there are no records, show one row with a message
-    if (donationHistory.length === 0) {
-        const emptyRow = document.createElement("tr");
-        const emptyCell = makeCell("No donation history is available.");
-        emptyCell.colSpan = 4;
-        emptyRow.appendChild(emptyCell);
-        tableBody.appendChild(emptyRow);
-        return;
-    }
-
-    for (let i = 0; i < donationHistory.length; i++) {
-        const record = donationHistory[i];
-        const row = document.createElement("tr");
-
-        row.appendChild(makeCell(record.date));
-        row.appendChild(makeCell(record.centre));
-        row.appendChild(makeCell(record.type));
-
-        // The status is shown as a small badge
-        const statusCell = document.createElement("td");
-        const badge = document.createElement("span");
-        badge.className = "badge badge-success";
-        badge.textContent = record.status;
-        statusCell.appendChild(badge);
-        row.appendChild(statusCell);
-
-        tableBody.appendChild(row);
-    }
-}
+// Donor Profile script (View/Donor/DonorProfile.php)
+// The profile, statistics and donation history are printed by PHP from MySQL.
+// This file only handles the Edit Profile form: opening, closing and checking it.
 
 // ---------- Helper checks for the edit form ----------
 
@@ -124,7 +35,7 @@ function isValidEmail(email) {
     return true;
 }
 
-// A phone number must be 11 digits and start with 01
+// A phone number must be 11 digits and start with 013 to 019 (the same rule as PHP)
 function isValidPhone(phone) {
     if (phone.length !== 11) {
         return false;
@@ -132,10 +43,26 @@ function isValidPhone(phone) {
     if (phone.slice(0, 2) !== "01") {
         return false;
     }
+    if (phone[2] < "3" || phone[2] > "9") {
+        return false;
+    }
     if (countDigits(phone) !== 11) {
         return false;
     }
     return true;
+}
+
+// The current values, read from the profile table that PHP printed
+function getCurrentEmail() {
+    return document.getElementById("ProfileEmail").textContent;
+}
+
+function getCurrentPhone() {
+    return document.getElementById("ProfilePhone").textContent;
+}
+
+function getCurrentCity() {
+    return document.getElementById("ProfileCity").textContent;
 }
 
 // Empties the error paragraphs of the edit form
@@ -151,9 +78,9 @@ function clearEditErrors() {
 // Runs when Edit Profile is clicked
 function showEditForm() {
     // Put the current values into the form
-    document.getElementById("EditEmail").value = donor.email;
-    document.getElementById("EditPhone").value = donor.phone;
-    document.getElementById("EditCity").value = donor.city;
+    document.getElementById("EditEmail").value = getCurrentEmail();
+    document.getElementById("EditPhone").value = getCurrentPhone();
+    document.getElementById("EditCity").value = getCurrentCity();
 
     clearEditErrors();
 
@@ -162,7 +89,7 @@ function showEditForm() {
     document.getElementById("EditForm").style.display = "block";
 }
 
-// Runs when Cancel is clicked, and after a successful save
+// Runs when Cancel is clicked
 function hideEditForm() {
     document.getElementById("EditForm").style.display = "none";
     document.getElementById("EditButton").style.display = "inline-block";
@@ -190,7 +117,7 @@ function validateEdit() {
         document.getElementById("EditPhoneError").textContent = "Phone number is required.";
         isValid = false;
     } else if (isValidPhone(phone) === false) {
-        document.getElementById("EditPhoneError").textContent = "Phone number must be 11 digits and start with 01.";
+        document.getElementById("EditPhoneError").textContent = "Phone number must be 11 digits and start with 013 to 019.";
         isValid = false;
     }
 
@@ -200,26 +127,12 @@ function validateEdit() {
     }
 
     // At least one value must be different from the current profile
-    if (email === donor.email && phone === donor.phone && city === donor.city) {
+    if (email === getCurrentEmail() && phone === getCurrentPhone() && city === getCurrentCity()) {
         document.getElementById("EditChangeError").textContent = "Please change at least one field before saving.";
         isValid = false;
     }
 
-    if (isValid) {
-        // Update the object, then redraw the profile from it
-        donor.email = email;
-        donor.phone = phone;
-        donor.city = city;
-
-        showProfile();
-        hideEditForm();
-        document.getElementById("ProfileMessage").style.display = "block";
-    }
-
-    // Always false: there is no server to send the form to
-    return false;
+    // true sends the form to PHP, false keeps it on the page.
+    // PHP checks the three fields again on the server and saves them with an UPDATE query.
+    return isValid;
 }
-
-// Run both when the page opens
-showProfile();
-showHistory();

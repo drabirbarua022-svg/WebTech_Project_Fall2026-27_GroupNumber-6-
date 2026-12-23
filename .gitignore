@@ -1,0 +1,2 @@
+# Each member keeps their own database settings
+Model/DbConfig.php

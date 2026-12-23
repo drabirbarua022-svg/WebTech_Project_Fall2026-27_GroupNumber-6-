@@ -1,25 +1,18 @@
-// Donor Login script (DonorLogin.html)
+// Donor Login script (View/Donor/DonorLogin.php)
 
-// Fictional demo account. A real system would check a database on the server.
-const demoAccount = {
-    id: "DN-1001",
-    password: "donor1234"
-};
-
-// Checks whether the text looks like DN-1001
-function isDonorIdFormat(id) {
-    if (id.length !== 7) {
+// True when every character is a letter, a digit or an underscore
+// and the length is 4 to 20 (the same rule as PHP)
+function isValidUsername(username) {
+    if (username.length < 4 || username.length > 20) {
         return false;
     }
 
-    if (id.slice(0, 3) !== "DN-") {
-        return false;
-    }
+    for (let i = 0; i < username.length; i++) {
+        const ch = username[i].toLowerCase();
+        const isLetter = ch >= "a" && ch <= "z";
+        const isDigit = ch >= "0" && ch <= "9";
 
-    // The last four characters must be digits
-    for (let i = 3; i < 7; i++) {
-        let ch = id[i];
-        if (ch < "0" || ch > "9") {
+        if (isLetter === false && isDigit === false && ch !== "_") {
             return false;
         }
     }
@@ -29,32 +22,30 @@ function isDonorIdFormat(id) {
 
 // Runs when the Login button is clicked
 function validateLogin() {
-    const donorId = document.getElementById("DonorID").value;
+    const username = document.getElementById("Username").value.trim();
     const password = document.getElementById("Password").value;
 
-    const donorIdError = document.getElementById("DonorIDError");
+    const usernameError = document.getElementById("UsernameError");
     const passwordError = document.getElementById("PasswordError");
-    const loginButton = document.getElementById("LoginButton");
-    const successBox = document.getElementById("LoginSuccess");
+    const loginError = document.getElementById("LoginError");
 
     let isValid = true;
 
     // Start again from the normal state
-    donorIdError.textContent = "";
+    usernameError.textContent = "";
     passwordError.textContent = "";
-    successBox.style.display = "none";
-    loginButton.style.display = "block";
+    loginError.textContent = "";
 
-    // Step 1: check the format of the Donor ID
-    if (donorId === "") {
-        donorIdError.textContent = "Donor ID is required.";
+    // Step 1: check the username
+    if (username === "") {
+        usernameError.textContent = "Username is required.";
         isValid = false;
-    } else if (isDonorIdFormat(donorId) === false) {
-        donorIdError.textContent = "Donor ID must look like DN-1001.";
+    } else if (isValidUsername(username) === false) {
+        usernameError.textContent = "Username must be 4 to 20 characters (letters, numbers, underscore).";
         isValid = false;
     }
 
-    // Step 2: check the format of the password
+    // Step 2: check the password
     if (password === "") {
         passwordError.textContent = "Password is required.";
         isValid = false;
@@ -63,30 +54,9 @@ function validateLogin() {
         isValid = false;
     }
 
-    // Step 3: only when both formats are fine, compare with the demo account
-    if (isValid) {
-        if (donorId !== demoAccount.id) {
-            donorIdError.textContent = "No demo account found for this Donor ID.";
-            isValid = false;
-        } else if (password !== demoAccount.password) {
-            passwordError.textContent = "Incorrect password for this demo account.";
-            isValid = false;
-        }
-    }
-
-    // When every check passed, swap Login for Continue to Profile
- 
-       
-    if (isValid) {
-    sessionStorage.setItem("donorDemoLogin", "true");
-    loginButton.style.display = "none";
-    successBox.style.display = "block";
-        }
-
-    
-
-    // Always false: there is no server to send the form to
-    return false;
+    // true sends the form to PHP, false keeps it on the page.
+    // PHP checks both fields again on the server.
+    return isValid;
 }
 
 // Runs when the Show Password checkbox changes

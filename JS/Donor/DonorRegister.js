@@ -1,4 +1,4 @@
-// Donor Registration script (DonorRegister.html)
+// Donor Registration script (View/Donor/DonorRegister.php)
 
 // ---------- Small helper functions ----------
 
@@ -77,12 +77,15 @@ function isValidEmail(email) {
     return true;
 }
 
-// A phone number must be 11 digits and start with 01
+// A phone number must be 11 digits and start with 013 to 019 (the same rule as PHP)
 function isValidPhone(phone) {
     if (phone.length !== 11) {
         return false;
     }
     if (phone.slice(0, 2) !== "01") {
+        return false;
+    }
+    if (phone[2] < "3" || phone[2] > "9") {
         return false;
     }
     if (countDigits(phone) !== 11) {
@@ -280,7 +283,7 @@ function validateRegister() {
         showError("PhoneError", "Phone number is required.");
         isValid = false;
     } else if (isValidPhone(phone) === false) {
-        showError("PhoneError", "Phone number must be 11 digits and start with 01.");
+        showError("PhoneError", "Phone number must be 11 digits and start with 013 to 019.");
         isValid = false;
     }
 
@@ -334,22 +337,77 @@ function validateRegister() {
         isValid = false;
     }
 
-    // When every check passed, show the summary instead of the form
-    if (isValid) {
-        document.getElementById("SummaryName").textContent = fullName;
-        document.getElementById("SummaryAge").textContent = age + " years";
-        document.getElementById("SummaryGender").textContent = gender;
-        document.getElementById("SummaryBloodGroup").textContent = bloodGroup;
-        document.getElementById("SummaryCity").textContent = city;
-        document.getElementById("SummaryEmail").textContent = email;
-        document.getElementById("SummaryPhone").textContent = phone;
-        document.getElementById("SummaryContact").textContent = contactMethods.join(", ");
-        document.getElementById("SummaryUsername").textContent = username;
+    // true lets the browser send the form to PHP, false keeps it on the page.
+    // PHP checks every field again on the server, because JavaScript can be switched off.
+    return isValid;
+}
 
-        document.getElementById("RegisterCard").style.display = "none";
-        document.getElementById("RegisterSummary").style.display = "block";
+// When PHP sends the form back with a date of birth already filled in, show the age again.
+// The check for null is needed because the summary page has no DOB field.
+if (document.getElementById("DOB") !== null) {
+    showAge();
+}
+
+// ---------- AJAX: live username check ----------
+
+// Runs on every key press in the Username box (oninput="CheckUser()").
+// It asks DonorRegisterController.php in the background, without reloading the page.
+function CheckUser() {
+    let username = document.getElementById("Username").value;
+    let response = document.getElementById("UsernameCheck");
+
+    // Nothing typed: nothing to check
+    if (username.trim() === "") {
+        response.textContent = "";
+        return;
     }
 
-    // Always false: there is no server to send the form to
-    return false;
+    let xhttp = new XMLHttpRequest();
+
+    xhttp.onreadystatechange = function () {
+        // readyState 4 = the answer has fully arrived, status 200 = OK
+        if (this.readyState == 4 && this.status == 200) {
+            // PHP sends back the message already coloured, for example
+            // <span style='color:#237A4B'>Username is available.</span>
+            response.innerHTML = this.responseText;
+        } else if (this.readyState == 4) {
+            response.innerHTML = "<span style='color:#B4233B'>Could not check the username right now.</span>";
+        }
+    };
+
+    // true = asynchronous: the page keeps responding while the server answers
+    xhttp.open("POST", "../../Controller/Donor/DonorRegisterController.php", true);
+    xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhttp.send("checkUser=1&username=" + encodeURIComponent(username));
+}
+
+// ---------- AJAX: email check ----------
+
+// Runs when the donor leaves the Email box (onchange="CheckEmail()").
+// onchange is used here instead of oninput, so a half-typed email is not reported as wrong.
+function CheckEmail() {
+    let email = document.getElementById("Email").value;
+    let response = document.getElementById("EmailCheck");
+
+    // Nothing typed: nothing to check
+    if (email.trim() === "") {
+        response.textContent = "";
+        return;
+    }
+
+    let xhttp = new XMLHttpRequest();
+
+    xhttp.onreadystatechange = function () {
+        if (this.readyState == 4 && this.status == 200) {
+            // PHP sends back the message already coloured, for example
+            // <span style='color:#237A4B'>Email is available.</span>
+            response.innerHTML = this.responseText;
+        } else if (this.readyState == 4) {
+            response.innerHTML = "<span style='color:#B4233B'>Could not check the email right now.</span>";
+        }
+    };
+
+    xhttp.open("POST", "../../Controller/Donor/DonorRegisterController.php", true);
+    xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhttp.send("checkEmail=1&email=" + encodeURIComponent(email));
 }

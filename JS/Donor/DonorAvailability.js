@@ -1,14 +1,7 @@
-// Donor Availability script (DonorAvailability.html)
+// Donor Availability script (View/Donor/DonorAvailability.php)
 
-// The same fictional donor as on the Profile page
-const donor = {
-    id: "DN-1001",
-    name: "Tasnim",
-    availability: "Available"
-};
-
-// Entries saved during this page session. They disappear on reload.
-let entries = [];
+// The saved entries, the status badge and the entry list are printed by PHP from MySQL.
+// This file only handles the form: showing the right section and checking the fields.
 
 const dayNames = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
@@ -53,24 +46,6 @@ function getSelectedDays() {
     return days;
 }
 
-// Describes one entry as a sentence. Also used to find duplicates.
-function entryText(entry) {
-    if (entry.status === "Available") {
-        return "Available: " + entry.days.join(", ") + ". " + entry.time + " at " + entry.centre + ", from " + entry.from + ".";
-    }
-    return "Not Available: " + entry.reason + ", until " + entry.until + ".";
-}
-
-// True when the same entry is already in the array
-function isDuplicate(newEntry) {
-    for (let i = 0; i < entries.length; i++) {
-        if (entryText(entries[i]) === entryText(newEntry)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 // Empties every error paragraph
 function clearErrors() {
     const errorIds = [
@@ -80,55 +55,6 @@ function clearErrors() {
 
     for (let i = 0; i < errorIds.length; i++) {
         document.getElementById(errorIds[i]).textContent = "";
-    }
-}
-
-// ---------- Updating the page ----------
-
-// Shows the status badge in green or grey
-function showBadge(status) {
-    const badge = document.getElementById("StatusBadge");
-    badge.textContent = status;
-
-    if (status === "Available") {
-        badge.className = "badge badge-large badge-success";
-    } else {
-        badge.className = "badge badge-large badge-neutral";
-    }
-}
-
-// The badge follows the newest entry. With no entries, it shows the donor's starting status.
-function updateBadge() {
-    if (entries.length === 0) {
-        showBadge(donor.availability);
-    } else {
-        showBadge(entries[entries.length - 1].status);
-    }
-}
-
-// Rebuilds the list of entries and the counter
-function showEntries() {
-    const list = document.getElementById("EntryList");
-    const emptyText = document.getElementById("EmptyEntries");
-    const removeButton = document.getElementById("RemoveButton");
-
-    // Remove the old list items before drawing again
-    list.textContent = "";
-
-    for (let i = 0; i < entries.length; i++) {
-        const item = document.createElement("li");
-        item.textContent = entryText(entries[i]);
-        list.appendChild(item);
-    }
-
-    document.getElementById("EntryCount").textContent = entries.length;
-
-    if (entries.length === 0) {
-        emptyText.style.display = "block";
-        removeButton.disabled = true;
-    } else {
-        emptyText.style.display = "none";
-        removeButton.disabled = false;
     }
 }
 
@@ -159,7 +85,6 @@ function validateAvailability() {
     const lastAllowedDay = getDateText(60);
 
     let isValid = true;
-    let newEntry = {};
 
     clearErrors();
     document.getElementById("AvailabilityMessage").style.display = "none";
@@ -197,8 +122,6 @@ function validateAvailability() {
             document.getElementById("AvailableFromError").textContent = "The date must be between today and 60 days from now.";
             isValid = false;
         }
-
-        newEntry = { status: status, days: days, time: time, centre: centre, from: from };
     }
 
     if (status === "Not Available") {
@@ -217,35 +140,9 @@ function validateAvailability() {
             document.getElementById("UnavailableUntilError").textContent = "The date must be in the future.";
             isValid = false;
         }
-
-        newEntry = { status: status, reason: reason, until: until };
     }
 
-    // The same entry cannot be added twice
-    if (isValid && isDuplicate(newEntry)) {
-        document.getElementById("DuplicateError").textContent = "This entry has already been added.";
-        isValid = false;
-    }
-
-    if (isValid) {
-        entries.push(newEntry);
-        showEntries();
-        updateBadge();
-        document.getElementById("AvailabilityMessage").style.display = "block";
-    }
-
-    // Always false: there is no server to send the form to
-    return false;
+    // true sends the form to PHP, false keeps it on the page.
+    // PHP checks every field again, checks for a duplicate and saves the entry.
+    return isValid;
 }
-
-// Runs when Remove Last Entry is clicked
-function removeLastEntry() {
-    entries.pop();
-    showEntries();
-    updateBadge();
-    document.getElementById("AvailabilityMessage").style.display = "none";
-}
-
-// Set up the page when it opens
-updateBadge();
-showEntries();
