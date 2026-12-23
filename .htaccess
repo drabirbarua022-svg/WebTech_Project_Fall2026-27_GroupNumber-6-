@@ -1,0 +1,29 @@
+# .htaccess (project root)
+# Apache reads this file before it answers a request for this folder.
+
+# 1. Browsers must check with the server before they reuse a saved page.
+#    This stops an old copy of a page from being shown after the code changes.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+# 2. Old midterm addresses go to the final login pages.
+#    %1 is the part of the address before the old folder name,
+#    so this works whatever the project folder is called.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{REQUEST_URI} ^(.*)/(Page|View/Pages)/Donor/DonorLogin\.html$
+    RewriteRule ^ %1/View/Donor/DonorLogin.php [R=302,L]
+
+    RewriteCond %{REQUEST_URI} ^(.*)/(Page/Requester/RequesterLogin\.html|View/Pages/Requester/RequesterLogin\.(html|php))$
+    RewriteRule ^ %1/View/Requester/Pages/Requester/RequesterLogin.php [R=302,L]
+
+    RewriteCond %{REQUEST_URI} ^(.*)/(Page|View/Pages)/Coordinator/CoordinatorLogin\.html$
+    RewriteRule ^ %1/View/Coordinator/CoordinatorLogin.php [R=302,L]
+
+    RewriteCond %{REQUEST_URI} ^(.*)/(Page|View/Pages)/Admin/AdminLogin\.html$
+    RewriteRule ^ %1/View/Admin/AdminLogin.php [R=302,L]
+</IfModule>
