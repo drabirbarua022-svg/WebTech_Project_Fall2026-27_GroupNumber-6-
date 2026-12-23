@@ -74,6 +74,12 @@ WebTech_Project_Fall2026-27_GroupNumber-6-/
 
 The project follows the MVC pattern from the course. A page in `View` first loads its controller. The controller checks the session and the form data, the model runs the SQL with prepared statements, and the view prints the result as HTML.
 
+## Database design
+
+The ER diagram shows all 9 tables, their keys and how they are linked.
+
+![DonorConnect ER diagram](Database/DonorConnect_ER_Diagram.png)
+
 ## How to run
 
 1. Install XAMPP and start Apache and MySQL.
