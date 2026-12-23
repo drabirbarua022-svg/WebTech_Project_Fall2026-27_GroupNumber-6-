@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . "/../../Controller/Donor/DonorProfileController.php";
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,81 +8,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Your DonorConnect donor profile.">
     <title>My Profile | DonorConnect</title>
-   <link rel="stylesheet" href="../../Design/DonorStyle.css">
+    <link rel="stylesheet" href="../../Design/DonorStyle.css">
 </head>
 <body class="donor-page">
 
-    <header class="dash-header">
-        <h1 class="dash-brand">DonorConnect</h1>
-        <nav class="dash-nav">
-            <a href="../../index.html">Home</a>
-            <a class="active" href="DonorProfile.html">My Profile</a>
-            <a href="DonorAvailability.html">Availability</a>
-            <a href="DonorAppointments.html">Appointments</a>
-
-            <a href="DonorLogin.html" onclick="sessionStorage.removeItem('donorDemoLogin')">Logout</a>
-
-        </nav>
-    </header>
+<?php
+$ActivePage = "Profile";
+include __DIR__ . "/DonorNav.php";
+?>
 
     <main class="dash-page">
 
         <section class="dash-welcome">
-            <h2 class="dash-title">Welcome back, <span id="WelcomeName"></span>!</h2>
+            <h2 class="dash-title">Welcome back, <span id="WelcomeName"><?php echo htmlspecialchars($Profile["full_name"]); ?></span>!</h2>
             <p class="dash-text">Here's an overview of your blood donation journey.</p>
-            <p class="helper">Demo mode: changes are not saved.</p>
         </section>
 
         <section class="dash-row">
             <div class="card stat-card">
                 <p class="stat-label">Blood Group</p>
-                <p class="stat-value" id="StatBloodGroup"></p>
+                <p class="stat-value" id="StatBloodGroup"><?php echo htmlspecialchars($Profile["blood_group"]); ?></p>
             </div>
             <div class="card stat-card">
                 <p class="stat-label">Total Donations</p>
-                <p class="stat-value" id="StatDonations"></p>
+                <p class="stat-value" id="StatDonations"><?php echo $TotalDonations; ?></p>
             </div>
             <div class="card stat-card">
                 <p class="stat-label">Availability Preference</p>
-                <p class="stat-value"><span class="badge" id="StatAvailability"></span></p>
+                <p class="stat-value">
+                    <span class="<?php if ($Profile["availability_status"] == "Available") { echo "badge badge-success"; } else { echo "badge badge-neutral"; } ?>" id="StatAvailability"><?php echo htmlspecialchars($Profile["availability_status"]); ?></span>
+                </p>
             </div>
         </section>
 
         <section class="card">
             <div class="profile-top">
-                <div class="initial-badge" id="ProfileInitial"></div>
+                <div class="initial-badge" id="ProfileInitial"><?php echo htmlspecialchars(substr($Profile["full_name"], 0, 1)); ?></div>
                 <h3 class="card-heading">My Donor Profile</h3>
             </div>
 
             <table class="summary-table">
-                <tr><th>Full Name</th><td id="ProfileName"></td></tr>
-                <tr><th>Donor ID</th><td id="ProfileID"></td></tr>
-                <tr><th>Blood Group</th><td id="ProfileBloodGroup"></td></tr>
-                <tr><th>City</th><td id="ProfileCity"></td></tr>
-                <tr><th>Phone</th><td id="ProfilePhone"></td></tr>
-                <tr><th>Email</th><td id="ProfileEmail"></td></tr>
-                <tr><th>Total Donations</th><td id="ProfileDonations"></td></tr>
+                <tr><th>Full Name</th><td id="ProfileName"><?php echo htmlspecialchars($Profile["full_name"]); ?></td></tr>
+                <tr><th>Donor ID</th><td id="ProfileID"><?php echo $DonorCode; ?></td></tr>
+                <tr><th>Blood Group</th><td id="ProfileBloodGroup"><?php echo htmlspecialchars($Profile["blood_group"]); ?></td></tr>
+                <tr><th>City</th><td id="ProfileCity"><?php echo htmlspecialchars($Profile["city"]); ?></td></tr>
+                <tr><th>Phone</th><td id="ProfilePhone"><?php echo htmlspecialchars($Profile["phone"]); ?></td></tr>
+                <tr><th>Email</th><td id="ProfileEmail"><?php echo htmlspecialchars($Profile["email"]); ?></td></tr>
+                <tr><th>Total Donations</th><td id="ProfileDonations"><?php echo $TotalDonations; ?></td></tr>
+                <tr><th>Last Donation</th><td id="ProfileLastDonation"><?php if ($Profile["last_donation_date"] == null) { echo "Not given"; } else { echo date("d M Y", strtotime($Profile["last_donation_date"])); } ?></td></tr>
             </table>
 
-            <p class="message message-success hidden" id="ProfileMessage">Profile updated. Demo mode: changes are not saved.</p>
+<?php if ($ProfileMessage != "") { ?>
+            <p class="message message-success" id="ProfileMessage"><?php echo $ProfileMessage; ?></p>
+<?php } else { ?>
+            <p class="message message-success hidden" id="ProfileMessage"></p>
+<?php } ?>
 
-            <button class="btn btn-inline" type="button" id="EditButton" onclick="showEditForm()">Edit Profile</button>
+            <button class="btn btn-inline <?php if ($ShowEditForm) { echo "hidden"; } ?>" type="button" id="EditButton" onclick="showEditForm()">Edit Profile</button>
 
-            <form class="edit-form hidden" id="EditForm" onsubmit="return validateEdit()" novalidate>
+            <form class="edit-form <?php if ($ShowEditForm == false) { echo "hidden"; } ?>" id="EditForm" method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" onsubmit="return validateEdit()" novalidate>
                 <fieldset>
                     <legend>Edit Profile</legend>
 
                     <div class="form-two">
                         <div class="form-group">
                             <label for="EditEmail">Email</label>
-                            <input class="form-input" type="email" id="EditEmail" name="EditEmail">
-                            <p class="error" id="EditEmailError"></p>
+                            <input class="form-input" type="email" id="EditEmail" name="EditEmail" value="<?php echo htmlspecialchars($EditEmail); ?>">
+                            <p class="error" id="EditEmailError"><?php echo $EditEmailError; ?></p>
                         </div>
 
                         <div class="form-group">
                             <label for="EditPhone">Phone</label>
-                            <input class="form-input" type="text" id="EditPhone" name="EditPhone">
-                            <p class="error" id="EditPhoneError"></p>
+                            <input class="form-input" type="text" id="EditPhone" name="EditPhone" value="<?php echo htmlspecialchars($EditPhone); ?>">
+                            <p class="error" id="EditPhoneError"><?php echo $EditPhoneError; ?></p>
                         </div>
                     </div>
 
@@ -87,19 +88,14 @@
                         <label for="EditCity">City</label>
                         <select class="form-input" id="EditCity" name="EditCity">
                             <option value="">Select city</option>
-                            <option value="Dhaka">Dhaka</option>
-                            <option value="Chattogram">Chattogram</option>
-                            <option value="Sylhet">Sylhet</option>
-                            <option value="Rajshahi">Rajshahi</option>
-                            <option value="Khulna">Khulna</option>
-                            <option value="Barishal">Barishal</option>
-                            <option value="Rangpur">Rangpur</option>
-                            <option value="Mymensingh">Mymensingh</option>
+                            <?php foreach ($Cities as $CityName) { ?>
+                                <option value="<?php echo $CityName; ?>" <?php if ($EditCity == $CityName) { echo "selected"; } ?>><?php echo $CityName; ?></option>
+                            <?php } ?>
                         </select>
-                        <p class="error" id="EditCityError"></p>
+                        <p class="error" id="EditCityError"><?php echo $EditCityError; ?></p>
                     </div>
 
-                    <p class="error" id="EditChangeError"></p>
+                    <p class="error" id="EditChangeError"><?php echo $EditChangeError; ?></p>
 
                     <div class="form-actions">
                         <input class="btn btn-inline" type="submit" value="Save Changes">
@@ -120,7 +116,20 @@
                         <th>Status</th>
                     </tr>
                 </thead>
-                <tbody id="HistoryBody"></tbody>
+                <tbody id="HistoryBody">
+<?php if (count($History) == 0) { ?>
+                    <tr><td colspan="4">No donation history is available.</td></tr>
+<?php } else { ?>
+<?php foreach ($History as $Record) { ?>
+                    <tr>
+                        <td><?php echo date("d M Y", strtotime($Record["appointment_date"])); ?></td>
+                        <td><?php echo htmlspecialchars($Record["centre"]); ?></td>
+                        <td><?php echo htmlspecialchars($Record["donation_type"]); ?></td>
+                        <td><span class="badge badge-success"><?php echo htmlspecialchars($Record["status"]); ?></span></td>
+                    </tr>
+<?php } ?>
+<?php } ?>
+                </tbody>
             </table>
         </section>
 
@@ -130,12 +139,12 @@
             <div class="card action-card">
                 <h3 class="card-heading">Manage Availability</h3>
                 <p class="dash-text">Update your preferred donation days and availability status.</p>
-                <a class="btn" href="DonorAvailability.html">Manage Availability</a>
+                <a class="btn" href="DonorAvailability.php">Manage Availability</a>
             </div>
             <div class="card action-card">
                 <h3 class="card-heading">Donation Appointments</h3>
                 <p class="dash-text">Review and respond to donation invitations.</p>
-                <a class="btn" href="DonorAppointments.html">View Appointments</a>
+                <a class="btn" href="DonorAppointments.php">View Appointments</a>
             </div>
         </section>
 
