@@ -37,6 +37,8 @@ The project provides a user-friendly interface for connecting blood donors, bloo
 - HTML5
 - CSS3
 - JavaScript
+- PHP (Requester backend)
+- MySQL (Requester database)
 - Git and GitHub
 - Visual Studio Code
 
@@ -45,40 +47,50 @@ The project provides a user-friendly interface for connecting blood donors, bloo
 ```text
 DonorConnect/
 ├── index.html
-├── Design/
-│   ├── Admin.css
-│   ├── CoordinatorStyle.css
-│   ├── DonorStyle.css
-│   └── Style.css
-├── Images/
-├── JS/
-│   ├── Admin/
-│   ├── Coordinator/
-│   ├── Donor/
-│   ├── Requester/
-│   ├── Common.js
-│   └── Index.js
-├── Page/
-│   ├── Admin/
-│   ├── Coordinator/
-│   ├── Donor/
-│   └── Requester/
+├── Controller/
+│   ├── LoginController.php
+│   ├── RegistrationController.php
+│   └── Requester*Controller.php
+├── Model/
+│   ├── db.php
+│   ├── Security.php
+│   └── Validation.php
+├── View/
+│   ├── Pages/
+│   │   ├── Admin/
+│   │   ├── Coordinator/
+│   │   ├── Donor/
+│   │   └── Requester/
+│   ├── Design/
+│   ├── JS/
+│   │   ├── Admin/
+│   │   ├── Coordinator/
+│   │   ├── Donor/
+│   │   └── Requester/
+│   └── Images/
+├── Database/
+│   └── donorconnect.sql
 └── README.md
 ```
+
+The main application follows the faculty's MVC folder pattern: `Controller`, `Model`, and `View`. The `View` folder contains the pages and their presentation assets. `Database` contains the SQL setup file.
 
 ## How to Run
 
 1. Clone the repository.
 2. Open the project folder in Visual Studio Code.
 3. Install the Live Server extension if necessary.
-4. Open `index.html` using Live Server.
-5. Select a user role from the homepage.
+4. Start Apache and MySQL from XAMPP.
+5. Import `Database/donorconnect.sql` using phpMyAdmin.
+6. Place the project folder inside the XAMPP `htdocs` directory.
+7. Open `http://localhost/DonorConnect/index.html`.
+8. Select the Requester role. Requester pages use PHP, MySQL, sessions and cookies.
 
-No backend installation is required for the current frontend version.
+The Requester section requires PHP and MySQL. Other group sections remain in their existing frontend implementation. The database connection settings are in `Model/db.php` (default XAMPP settings: user `root`, blank password).
 
 ## Project Status
 
-This project currently implements frontend interfaces, client-side validation, navigation, and simulated workflows. It does not yet provide production authentication, persistent database storage, or real blood donation scheduling.
+The Requester section includes PHP registration/login, MySQL persistence, password hashing, PHP sessions, a remember-me cookie, blood request submission/status tracking/cancellation, and feedback storage. The other group sections retain their existing frontend/demo workflows.
 
 ## Academic Information
 
