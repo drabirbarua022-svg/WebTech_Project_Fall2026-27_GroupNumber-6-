@@ -112,9 +112,9 @@ CO-2003, nadia_d and family_req are suspended on purpose, to show that a suspend
 
 | Module | Member |
 |---|---|
-| Blood donor | Tasnim Mahmud Jeba |
-| Blood requester | drabirbarua022-svg |
-| Donation coordinator | Mohammad Ziad |
-| Administrator | ismam766 |
+| Blood donor | Tasnim Mahmud Jeba (TasnimJeba04) |
+| Blood requester | Drabir Barua (drabirbarua022-svg) |
+| Donation coordinator | Mohammad Ziad (Ziad-specs) |
+| Administrator | Ismam Nawar Orpa (ismam766) |
 
 Course: Web Technologies (CSC3215), AIUB, Fall 2026-27
