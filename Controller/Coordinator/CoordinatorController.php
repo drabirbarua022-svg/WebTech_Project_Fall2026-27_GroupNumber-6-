@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../Models/CoordinatorModel.php";
+require_once __DIR__ . "/../../Model/Coordinator/CoordinatorModel.php";
 session_start();
 
 $ScriptName = basename($_SERVER["SCRIPT_NAME"] ?? "");

@@ -3,7 +3,7 @@
 // All MySQL queries for the Donor module.
 // Every query that uses input is a prepared statement: prepare(), bind_param(), execute().
 
-require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/../db.php";
 
 class DonorModel
 {

@@ -5,7 +5,7 @@
 // and prepares the values and error messages that the view prints.
 // Stage 4: a valid registration is saved to MySQL through DonorModel.
 
-require_once __DIR__ . "/../../Model/DonorModel.php";
+require_once __DIR__ . "/../../Model/Donor/DonorModel.php";
 
 
 // ===== Allowed values =====

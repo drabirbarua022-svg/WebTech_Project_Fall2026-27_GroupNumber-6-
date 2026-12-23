@@ -1,4 +1,4 @@
-var COORDINATORS_URL = "../../Controller/AdminCoordinatorsController.php";
+var COORDINATORS_URL = "../../Controller/Admin/AdminCoordinatorsController.php";
 
 
 // ---------- show coordinator table ----------

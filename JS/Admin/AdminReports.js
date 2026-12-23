@@ -1,4 +1,4 @@
-var REPORTS_URL = "../../Controller/AdminReportsController.php";
+var REPORTS_URL = "../../Controller/Admin/AdminReportsController.php";
 
 var reportNames = ["reportType", "fromDate", "toDate"];
 

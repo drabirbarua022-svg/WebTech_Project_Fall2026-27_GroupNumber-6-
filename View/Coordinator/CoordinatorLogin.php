@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../../Controller/CoordinatorController.php";
+require_once __DIR__ . "/../../Controller/Coordinator/CoordinatorController.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -11,7 +11,7 @@ require_once __DIR__ . "/../../Controller/CoordinatorController.php";
 </head>
 <body>
   <?php require_once __DIR__ . "/../layout/header.php"; ?>
-  <nav class="topnav"><a href="../../index.php">Home Page</a></nav>
+  <nav class="topnav"><a href="../../index.html">Home Page</a></nav>
   <main><section class="card">
     <h2>Coordinator Login</h2>
     <form method="post" action="CoordinatorLogin.php" novalidate>

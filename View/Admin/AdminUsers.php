@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/../../Controller/AdminController.php';
+require_once __DIR__ . '/../../Controller/Admin/AdminController.php';
 $admin = new AdminController();
 $admin->checkAdminPage();
 $csrfToken = $admin->getCsrfToken();

@@ -1,7 +1,7 @@
 // Small helper functions used by all admin pages
 
 // the login controller answers login and logout (logout link is on every admin page)
-var LOGIN_URL = "../../Controller/AdminLoginController.php";
+var LOGIN_URL = "../../Controller/Admin/AdminLoginController.php";
 
 // secret token of the session (PHP puts it in the page)
 function getCsrfToken() {

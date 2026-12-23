@@ -6,7 +6,7 @@
 
 date_default_timezone_set('Asia/Dhaka');
 
-require_once __DIR__ . '/../Models/AdminModel.php';
+require_once __DIR__ . '/../../Model/Admin/AdminModel.php';
 
 class AdminController
 {

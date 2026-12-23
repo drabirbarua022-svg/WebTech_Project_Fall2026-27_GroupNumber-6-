@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/../../Controller/AdminController.php';
+require_once __DIR__ . '/../../Controller/Admin/AdminController.php';
 $admin = new AdminController();
 // already logged in (session or remember me cookie) = go to dashboard
 if ($admin->isAdminLoggedIn()) {
@@ -21,7 +21,7 @@ $csrfToken = $admin->getCsrfToken();
 <header class="site-header"><div class="brand">🩸 DonorConnect</div>
 <div class="admin-header-right">
     <span>Administrator Portal</span>
-    <a href="../../index.php" class="admin-home-btn">Home Page</a>
+    <a href="../../index.html" class="admin-home-btn">Home Page</a>
 </div>
 </header>
 <main>

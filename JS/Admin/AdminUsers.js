@@ -1,4 +1,4 @@
-var USERS_URL = "../../Controller/AdminUsersController.php";
+var USERS_URL = "../../Controller/Admin/AdminUsersController.php";
 
 
 // ---------- show the user table ----------

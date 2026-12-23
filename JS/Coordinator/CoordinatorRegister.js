@@ -13,7 +13,7 @@ function CheckStaffId()
             response.innerHTML = "Error " + this.responseText;
         }
     };
-    xhttp.open("POST", "../../Controller/CoordinatorController.php?check=1", true);
+    xhttp.open("POST", "../../Controller/Coordinator/CoordinatorController.php?check=1", true);
     xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     xhttp.send("checkStaffId=1&staffId=" + encodeURIComponent(staffId));
 }

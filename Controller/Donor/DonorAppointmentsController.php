@@ -9,7 +9,7 @@
 // 2. Page guard: when the page itself is opened, only a logged-in donor may see it.
 
 require_once __DIR__ . "/../AuthCheck.php";
-require_once __DIR__ . "/../../Model/DonorModel.php";
+require_once __DIR__ . "/../../Model/Donor/DonorModel.php";
 
 
 // ===== Helper functions =====

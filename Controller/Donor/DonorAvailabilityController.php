@@ -10,7 +10,7 @@
 require_once __DIR__ . "/../AuthCheck.php";
 requireRole("Donor", "DonorLogin.php");
 
-require_once __DIR__ . "/../../Model/DonorModel.php";
+require_once __DIR__ . "/../../Model/Donor/DonorModel.php";
 
 $DonorModel = new DonorModel();
 $DonorId = $_SESSION["donor_id"];

@@ -7,7 +7,7 @@
 
 session_start();
 
-require_once __DIR__ . "/../../Model/DonorModel.php";
+require_once __DIR__ . "/../../Model/Donor/DonorModel.php";
 
 
 // ===== Already logged in as a donor: go straight to the profile =====

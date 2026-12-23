@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../../Controller/CoordinatorController.php";
+require_once __DIR__ . "/../../Controller/Coordinator/CoordinatorController.php";
 ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Schedule Donation | DonorConnect</title><link rel="stylesheet" href="../../Design/CoordinatorStyle.css"></head><body>
 <?php require_once __DIR__ . "/../layout/header.php"; ?><nav class="topnav"><a href="CoordinatorDashboard.php">Dashboard</a><a href="CoordinatorSearch.php">Find Donors</a><a href="CoordinatorReview.php">Review Requests</a><a href="CoordinatorSchedule.php">Schedule</a><a href="CoordinatorLogout.php">Logout</a></nav><main><h2>Schedule Donation</h2>

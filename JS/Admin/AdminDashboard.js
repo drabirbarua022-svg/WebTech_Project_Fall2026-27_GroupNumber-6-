@@ -1,4 +1,4 @@
-var DASHBOARD_URL = "../../Controller/AdminDashboardController.php";
+var DASHBOARD_URL = "../../Controller/Admin/AdminDashboardController.php";
 
 
 // ---------- numbers and blood chart ----------
