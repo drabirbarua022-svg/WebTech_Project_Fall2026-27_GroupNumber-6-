@@ -1,15 +1,25 @@
 <?php
 class Database
 {
-    private $host = "localhost";
-    private $user = "root";
-    private $pass = "";
-    private $dbname = "donorconnect";
+    private $host;
+    private $user;
+    private $pass;
+    private $dbname;
+    private $port;
     private $conn;
 
     public function __construct()
     {
-        $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
+        // The settings are read from Model/DbConfig.php, the one settings file the whole project shares.
+        // require (not require_once), so the values are loaded every time a Database object is made.
+        require __DIR__ . "/../DbConfig.php";
+        $this->host = $DB_HOST;
+        $this->user = $DB_USER;
+        $this->pass = $DB_PASS;
+        $this->dbname = $DB_NAME;
+        $this->port = $DB_PORT;
+
+        $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname, $this->port);
         if ($this->conn->connect_error) {
             die("Database Connection failed: " . $this->conn->connect_error);
         }
@@ -60,10 +70,11 @@ class Database
 
     public function loginRequester($loginInput, $method, $password)
     {
+        // is_active = 1: a requester suspended by the Admin cannot log in
         if ($method == "phone") {
-            $sql = "SELECT requester_id,name,username,password FROM requesters WHERE phone = ?";
+            $sql = "SELECT requester_id,name,username,password FROM requesters WHERE phone = ? AND is_active = 1";
         } else {
-            $sql = "SELECT requester_id,name,username,password FROM requesters WHERE email = ?";
+            $sql = "SELECT requester_id,name,username,password FROM requesters WHERE email = ? AND is_active = 1";
         }
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $loginInput);
