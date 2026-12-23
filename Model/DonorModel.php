@@ -19,7 +19,7 @@ class DonorModel
     // True when another account already uses this username
     public function usernameExists($Username)
     {
-        $sql = "SELECT user_id FROM users WHERE username = ?";
+        $sql = "SELECT id FROM users WHERE username = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $Username);
         $stmt->execute();
@@ -30,7 +30,7 @@ class DonorModel
     // True when another account already uses this email
     public function emailExists($Email)
     {
-        $sql = "SELECT user_id FROM users WHERE email = ?";
+        $sql = "SELECT id FROM users WHERE email = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $Email);
         $stmt->execute();
@@ -53,14 +53,17 @@ class DonorModel
         }
 
         try {
-            // 1. The account row (shared users table)
-            $sql = "INSERT INTO users (full_name, email, phone, username, password, role, city, address)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            // 1. The account row (shared users table, also used by the Coordinator and Admin modules)
+            // created_at is saved as text, the same format the Admin module uses, for example 2026-12-24 10:30:00
+            date_default_timezone_set("Asia/Dhaka");
+            $CreatedAt = date("Y-m-d H:i:s");
+            $sql = "INSERT INTO users (name, email, phone, username, password, role, city, address, blood_group, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($sql);
-            $stmt->bind_param("ssssssss", $FullName, $Email, $Phone, $Username, $HashedPassword, $Role, $City, $Address);
+            $stmt->bind_param("ssssssssss", $FullName, $Email, $Phone, $Username, $HashedPassword, $Role, $City, $Address, $BloodGroup, $CreatedAt);
             $stmt->execute();
 
-            // The user_id MySQL just created with AUTO_INCREMENT
+            // The id MySQL just created with AUTO_INCREMENT
             $UserId = $this->conn->insert_id;
 
             // 2. The donor details row, linked to the account by user_id
@@ -68,6 +71,13 @@ class DonorModel
                     VALUES (?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($sql);
             $stmt->bind_param("isssss", $UserId, $DOB, $BloodGroup, $Gender, $LastDonation, $ContactMethods);
+            $stmt->execute();
+
+            // 3. The donor code the Admin module shows, for example DN-1007 for donor_id 7
+            $DonorCode = "DN-" . (1000 + $this->conn->insert_id);
+            $sql = "UPDATE users SET user_code = ? WHERE id = ?";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bind_param("si", $DonorCode, $UserId);
             $stmt->execute();
 
             return true;
@@ -78,11 +88,12 @@ class DonorModel
 
     // Finds the donor account for a username. Returns one row as an array, or null.
     // JOIN donors: only accounts that have a donor row can log in on the Donor page.
+    // "AS user_id" and "AS full_name" keep the names the Donor controllers and views already use.
     public function findDonorByUsername($Username)
     {
-        $sql = "SELECT users.user_id, users.full_name, users.password, users.role, users.status, donors.donor_id
+        $sql = "SELECT users.id AS user_id, users.name AS full_name, users.password, users.role, users.is_active, donors.donor_id
                 FROM users
-                JOIN donors ON donors.user_id = users.user_id
+                JOIN donors ON donors.user_id = users.id
                 WHERE users.username = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $Username);
@@ -100,11 +111,11 @@ class DonorModel
     // One donor's profile: the users row joined with the donors row. Returns an array, or null.
     public function getDonorProfile($DonorId)
     {
-        $sql = "SELECT users.user_id, users.full_name, users.email, users.phone, users.city,
+        $sql = "SELECT users.id AS user_id, users.name AS full_name, users.email, users.phone, users.city,
                        donors.donor_id, donors.blood_group, donors.availability_status,
                        donors.last_donation_date
                 FROM donors
-                JOIN users ON users.user_id = donors.user_id
+                JOIN users ON users.id = donors.user_id
                 WHERE donors.donor_id = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $DonorId);
@@ -140,7 +151,7 @@ class DonorModel
     // True when ANOTHER account (not this user) already uses the email
     public function emailUsedByOther($Email, $UserId)
     {
-        $sql = "SELECT user_id FROM users WHERE email = ? AND user_id != ?";
+        $sql = "SELECT id FROM users WHERE email = ? AND id != ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("si", $Email, $UserId);
         $stmt->execute();
@@ -149,11 +160,11 @@ class DonorModel
     }
 
     // Saves the new email, phone and city of one user. Returns true when it worked.
-    // WHERE user_id = ? means only this one account can ever be changed.
+    // WHERE id = ? means only this one account can ever be changed.
     public function updateDonorProfile($UserId, $Email, $Phone, $City)
     {
         try {
-            $sql = "UPDATE users SET email = ?, phone = ?, city = ? WHERE user_id = ?";
+            $sql = "UPDATE users SET email = ?, phone = ?, city = ? WHERE id = ?";
             $stmt = $this->conn->prepare($sql);
             $stmt->bind_param("sssi", $Email, $Phone, $City, $UserId);
             $stmt->execute();

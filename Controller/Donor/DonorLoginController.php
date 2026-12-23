@@ -87,7 +87,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST") {
         // The account must exist, the password must match its hash,
         // the role must be Donor and the account must not be blocked by the Admin
         if ($Account != null && password_verify($Password, $Account["password"])
-            && $Account["role"] == "Donor" && $Account["status"] == "Active") {
+            && $Account["role"] == "Donor" && $Account["is_active"] == 1) {
 
             // A fresh session ID after login (protects against session fixation)
             session_regenerate_id(true);
