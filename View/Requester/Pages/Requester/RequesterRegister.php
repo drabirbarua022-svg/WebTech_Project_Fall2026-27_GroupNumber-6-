@@ -272,7 +272,7 @@
     
    
 
-<script src="../../JS/Requester/CheckUser.js"></script>
+<script src="../../../../JS/Requester/CheckUser.js"></script>
 </body>
 </html>
 
