@@ -1,7 +1,3 @@
-// Donor Profile script (View/Donor/DonorProfile.php)
-// The profile, statistics and donation history are printed by PHP from MySQL.
-// This file only handles the Edit Profile form: opening, closing and checking it.
-
 // ---------- Helper checks for the edit form ----------
 
 // Counts the digits in a text

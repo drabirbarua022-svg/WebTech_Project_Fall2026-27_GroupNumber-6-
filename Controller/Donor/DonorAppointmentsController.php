@@ -1,13 +1,4 @@
 <?php
-// DonorAppointmentsController.php
-// Controller for View/Donor/DonorAppointments.php
-//
-// This file has two jobs:
-// 1. AJAX: JS/Donor/DonorAppointments.js sends a request here with XMLHttpRequest
-//    (filter the list, accept an invitation or decline one). PHP does the work,
-//    echoes the new HTML for the appointments area and stops. The page does not reload.
-// 2. Page guard: when the page itself is opened, only a logged-in donor may see it.
-
 require_once __DIR__ . "/../AuthCheck.php";
 require_once __DIR__ . "/../../Model/Donor/DonorModel.php";
 

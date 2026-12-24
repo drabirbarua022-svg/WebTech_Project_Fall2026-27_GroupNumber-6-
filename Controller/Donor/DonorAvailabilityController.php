@@ -1,10 +1,4 @@
 <?php
-// DonorAvailabilityController.php
-// Controller for View/Donor/DonorAvailability.php
-// It reads the Update Availability form, checks the fields on the server,
-// saves a new entry to MySQL, removes the last entry, and loads the
-// entries that the view prints.
-
 // Only a logged-in donor may open this page.
 // AuthCheck.php also sets the Bangladesh time zone for the date checks below.
 require_once __DIR__ . "/../AuthCheck.php";

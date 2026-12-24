@@ -1,8 +1,3 @@
-// Donor Appointments script (View/Donor/DonorAppointments.php)
-// The cards are printed by PHP. This file uses AJAX (XMLHttpRequest) to send the
-// filter, Accept and Decline to DonorAppointmentsController.php. PHP sends back the
-// new HTML for the appointments area, and it replaces the old area without reloading the page.
-
 // ---------- AJAX ----------
 
 // Sends one request to PHP and puts the answer into the AppointmentArea div

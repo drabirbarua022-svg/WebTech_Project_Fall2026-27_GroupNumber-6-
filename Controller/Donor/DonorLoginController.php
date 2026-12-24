@@ -1,10 +1,4 @@
 <?php
-// DonorLoginController.php
-// Controller for View/Donor/DonorLogin.php
-// It checks the login form, compares the password with the stored hash,
-// starts the session and handles the Remember Username cookie.
-// Stage 4: the account is read from the MySQL users and donors tables.
-
 session_start();
 
 require_once __DIR__ . "/../../Model/Donor/DonorModel.php";

@@ -1,8 +1,3 @@
-// Donor Availability script (View/Donor/DonorAvailability.php)
-
-// The saved entries, the status badge and the entry list are printed by PHP from MySQL.
-// This file only handles the form: showing the right section and checking the fields.
-
 const dayNames = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 // ---------- Small helper functions ----------

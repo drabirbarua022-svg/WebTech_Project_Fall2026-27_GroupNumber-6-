@@ -1,9 +1,4 @@
 <?php
-// DonorProfileController.php
-// Controller for View/Donor/DonorProfile.php
-// It reads the logged-in donor's profile and donation history from MySQL,
-// and checks and saves the Edit Profile form (email, phone, city).
-
 // Only a logged-in donor may open this page
 require_once __DIR__ . "/../AuthCheck.php";
 requireRole("Donor", "DonorLogin.php");

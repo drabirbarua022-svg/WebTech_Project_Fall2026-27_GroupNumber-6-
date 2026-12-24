@@ -1,8 +1,4 @@
 <?php
-// db.php
-// The one shared database connection for the whole project (all four roles),
-// written in the style of the teacher's Lab3 (db)/Model/db.php.
-
 // Make mysqli throw an exception when something goes wrong, so it can be caught below
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 

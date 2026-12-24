@@ -1,5 +1,3 @@
-// Donor Login script (View/Donor/DonorLogin.php)
-
 // True when every character is a letter, a digit or an underscore
 // and the length is 4 to 20 (the same rule as PHP)
 function isValidUsername(username) {

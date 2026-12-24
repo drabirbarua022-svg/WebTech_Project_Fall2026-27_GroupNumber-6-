@@ -1,8 +1,3 @@
-<?php
-// DonorNav.php
-// The header shared by the three Donor dashboard pages (Profile, Availability, Appointments).
-// The page that includes this file sets $ActivePage first, so the right link is highlighted.
-?>
     <header class="dash-header">
         <h1 class="dash-brand">DonorConnect</h1>
         <nav class="dash-nav">

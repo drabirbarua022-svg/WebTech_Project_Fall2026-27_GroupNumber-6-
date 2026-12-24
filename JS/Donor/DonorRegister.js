@@ -1,5 +1,3 @@
-// Donor Registration script (View/Donor/DonorRegister.php)
-
 // ---------- Small helper functions ----------
 
 // Turns 5 into "05" so dates can be compared as text
