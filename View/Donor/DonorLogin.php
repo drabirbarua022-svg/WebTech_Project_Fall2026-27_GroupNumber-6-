@@ -74,7 +74,6 @@ require_once __DIR__ . "/../../Controller/Donor/DonorLoginController.php";
 
     </main>
 
-    <script src="../../JS/Common.js"></script>
     <script src="../../JS/Donor/DonorLogin.js"></script>
 </body>
 </html>

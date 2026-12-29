@@ -147,7 +147,6 @@ include __DIR__ . "/DonorNav.php";
         <p>DonorConnect. Connecting Donors. Supporting Lives.</p>
     </footer>
 
-    <script src="../../JS/Common.js"></script>
     <script src="../../JS/Donor/DonorAvailability.js"></script>
 </body>
 </html>

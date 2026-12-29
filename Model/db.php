@@ -1,7 +1,4 @@
 <?php
-// Make mysqli throw an exception when something goes wrong, so it can be caught below
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
 class Database
 {
     private $host;
