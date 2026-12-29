@@ -2,42 +2,30 @@
 require_once __DIR__ . "/../../Model/Donor/DonorModel.php";
 
 
-// ===== Allowed values =====
-// The same arrays are used for checking (in_array) and for building the dropdowns in the view.
-
 $BloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 $Genders = ["Male", "Female", "Other"];
 $Cities = ["Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna", "Barishal", "Rangpur", "Mymensingh"];
 $ContactOptions = ["Email", "Phone Call", "SMS"];
 
 
-// ===== Helper functions =====
-
-// True when the text is a real date written as YYYY-MM-DD (the format of a date input)
 function isValidDate($Date)
 {
     if (!preg_match("/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/", $Date)) {
         return false;
     }
-    // strtotime() turns 2026-02-30 into 2026-03-02, so a wrong day no longer matches
     return date("Y-m-d", strtotime($Date)) == $Date;
 }
 
-// Age in whole years from a date of birth such as 2004-05-20
 function calculateAge($DOB)
 {
     $Age = date("Y") - date("Y", strtotime($DOB));
 
-    // The birthday has not come yet this year
     if (date("md") < date("md", strtotime($DOB))) {
         $Age = $Age - 1;
     }
     return $Age;
 }
 
-
-// ===== Validation functions =====
-// Each function returns "" when the value is fine, or an error message.
 
 function validateFullName($FullName)
 {
@@ -112,7 +100,6 @@ function validatePhone($Phone)
     if ($Phone == "") {
         return "Phone number is required.";
     }
-    // 01, then 3 to 9, then 8 more digits: 11 digits in total
     if (!preg_match("/^01[3-9][0-9]{8}$/", $Phone)) {
         return "Phone number must be 11 digits and start with 013 to 019.";
     }
@@ -132,7 +119,6 @@ function validateCity($City, $Cities)
 
 function validateLastDonation($LastDonation, $DOB)
 {
-    // This field is optional
     if ($LastDonation == "") {
         return "";
     }
@@ -167,7 +153,6 @@ function validateContactMethods($ContactMethods, $ContactOptions)
     if (count($ContactMethods) == 0) {
         return "Please select at least one contact method.";
     }
-    // Every ticked value must be one of the three real options
     foreach ($ContactMethods as $Method) {
         if (!in_array($Method, $ContactOptions)) {
             return "Please select valid contact methods.";
@@ -214,16 +199,12 @@ function validateConfirmPassword($Password, $ConfirmPassword)
 
 function validateEligibility($Eligibility)
 {
-    // The checkbox sends "Yes" only when it is ticked
     if ($Eligibility != "Yes") {
         return "Please tick this box to continue.";
     }
     return "";
 }
 
-
-// ===== Starting values =====
-// The view prints these, so they must exist even before the form is sent.
 
 $FullName = "";
 $DOB = "";
@@ -255,12 +236,8 @@ $PasswordError = "";
 $ConfirmPasswordError = "";
 $EligibilityError = "";
 
-$RegisterError = "";   // shown when the database could not save the donor
+$RegisterError = "";
 
-
-// ===== AJAX: live username check =====
-// CheckUser() in JS/Donor/DonorRegister.js sends checkUser=1&username=... here with XMLHttpRequest.
-// PHP echoes one short message, and the JavaScript shows it with innerHTML. exit() stops the rest of the page.
 
 if (isset($_POST["checkUser"])) {
     $Username = trim($_POST["username"] ?? "");
@@ -273,14 +250,10 @@ if (isset($_POST["checkUser"])) {
         }
     }
 
-    // Green text when the username is free, red text with the reason when it is not
     echo $Message == "" ? "<span style='color:#237A4B'>Username is available.</span>" : "<span style='color:#B4233B'>" . $Message . "</span>";
     exit();
 }
 
-
-// ===== AJAX: email check =====
-// CheckEmail() in JS/Donor/DonorRegister.js sends checkEmail=1&email=... here, the same way.
 
 if (isset($_POST["checkEmail"])) {
     $Email = trim($_POST["email"] ?? "");
@@ -293,17 +266,13 @@ if (isset($_POST["checkEmail"])) {
         }
     }
 
-    // Green text when the email is free, red text with the reason when it is not
     echo $Message == "" ? "<span style='color:#237A4B'>Email is available.</span>" : "<span style='color:#B4233B'>" . $Message . "</span>";
     exit();
 }
 
 
-// ===== When the form is submitted =====
-
 if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST") {
 
-    // 1. Read every field. ?? "" gives an empty value when a field is missing.
     $FullName = trim($_POST["FullName"] ?? "");
     $DOB = trim($_POST["DOB"] ?? "");
     $BloodGroup = trim($_POST["BloodGroup"] ?? "");
@@ -318,13 +287,11 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST") {
     $ConfirmPassword = $_POST["ConfirmPassword"] ?? "";
     $Eligibility = $_POST["Eligibility"] ?? "";
 
-    // The checkboxes are named ContactMethod[], so PHP receives an array
     $ContactMethods = $_POST["ContactMethod"] ?? [];
     if (!is_array($ContactMethods)) {
         $ContactMethods = [];
     }
 
-    // 2. Check every field
     $FullNameError = validateFullName($FullName);
     $DOBError = validateDOB($DOB);
     $BloodGroupError = validateBloodGroup($BloodGroup, $BloodGroups);
@@ -340,7 +307,6 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST") {
     $ConfirmPasswordError = validateConfirmPassword($Password, $ConfirmPassword);
     $EligibilityError = validateEligibility($Eligibility);
 
-    // 3. Duplicate check: only when the username and email are written correctly
     if ($UsernameError == "" || $EmailError == "") {
         $Model = new DonorModel();
 
@@ -352,20 +318,17 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST") {
         }
     }
 
-    // 4. Only when every error is empty, the donor is saved
     if ($FullNameError == "" && $DOBError == "" && $BloodGroupError == "" && $GenderError == ""
         && $EmailError == "" && $PhoneError == "" && $CityError == "" && $LastDonationError == ""
         && $AddressError == "" && $ContactMethodError == "" && $UsernameError == ""
         && $PasswordError == "" && $ConfirmPasswordError == "" && $EligibilityError == "") {
 
-        // The ticked contact methods are saved as one text, for example "Email,SMS"
         $ContactText = implode(",", $ContactMethods);
 
         $Saved = $Model->registerDonor($FullName, $Email, $Phone, $Username, $Password, $City, $Address,
                                        $DOB, $BloodGroup, $Gender, $LastDonation, $ContactText);
 
         if ($Saved) {
-            // Post/Redirect/Get: go to the login page, so a refresh cannot register twice
             header("Location: DonorLogin.php?registered=1");
             exit();
         } else {

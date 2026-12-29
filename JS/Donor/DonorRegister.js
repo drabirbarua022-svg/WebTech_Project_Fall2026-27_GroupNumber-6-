@@ -1,6 +1,3 @@
-// ---------- Small helper functions ----------
-
-// Turns 5 into "05" so dates can be compared as text
 function twoDigits(number) {
     if (number < 10) {
         return "0" + number;
@@ -8,13 +5,11 @@ function twoDigits(number) {
     return "" + number;
 }
 
-// Today's date as text in the same form as a date input: 2026-11-13
 function getTodayText() {
     const today = new Date();
     return today.getFullYear() + "-" + twoDigits(today.getMonth() + 1) + "-" + twoDigits(today.getDate());
 }
 
-// Works out the age from a date of birth such as "2001-05-20"
 function calculateAge(dobText) {
     const today = new Date();
     const birthYear = Number(dobText.slice(0, 4));
@@ -24,7 +19,6 @@ function calculateAge(dobText) {
     let age = today.getFullYear() - birthYear;
     const thisMonth = today.getMonth() + 1;
 
-    // The birthday has not come yet this year
     if (thisMonth < birthMonth || (thisMonth === birthMonth && today.getDate() < birthDay)) {
         age = age - 1;
     }
@@ -32,7 +26,6 @@ function calculateAge(dobText) {
     return age;
 }
 
-// Counts the digits in a text
 function countDigits(text) {
     let count = 0;
     for (let i = 0; i < text.length; i++) {
@@ -43,7 +36,6 @@ function countDigits(text) {
     return count;
 }
 
-// Counts the letters in a text
 function countLetters(text) {
     const lower = text.toLowerCase();
     let count = 0;
@@ -55,7 +47,6 @@ function countLetters(text) {
     return count;
 }
 
-// A simple email check: something@something.something with no spaces
 function isValidEmail(email) {
     const atPosition = email.indexOf("@");
     const dotPosition = email.lastIndexOf(".");
@@ -75,7 +66,6 @@ function isValidEmail(email) {
     return true;
 }
 
-// A phone number must be 11 digits and start with 013 to 019 (the same rule as PHP)
 function isValidPhone(phone) {
     if (phone.length !== 11) {
         return false;
@@ -92,7 +82,6 @@ function isValidPhone(phone) {
     return true;
 }
 
-// Returns the chosen gender, or "" when none is chosen
 function getGender() {
     if (document.getElementById("GenderMale").checked) {
         return "Male";
@@ -106,7 +95,6 @@ function getGender() {
     return "";
 }
 
-// Returns an array of the ticked contact methods
 function getContactMethods() {
     let methods = [];
 
@@ -123,12 +111,10 @@ function getContactMethods() {
     return methods;
 }
 
-// Writes an error message under a field
 function showError(errorId, text) {
     document.getElementById(errorId).textContent = text;
 }
 
-// Empties every error paragraph
 function clearErrors() {
     const errorIds = [
         "FullNameError", "DOBError", "BloodGroupError", "GenderError",
@@ -142,9 +128,6 @@ function clearErrors() {
     }
 }
 
-// ---------- Live changes while the donor fills in the form ----------
-
-// Runs when the date of birth changes
 function showAge() {
     const dob = document.getElementById("DOB").value;
     const ageDisplay = document.getElementById("AgeDisplay");
@@ -163,7 +146,6 @@ function showAge() {
     }
 }
 
-// Runs while the donor types a password
 function checkStrength() {
     const password = document.getElementById("Password").value;
     const strength = document.getElementById("PasswordStrength");
@@ -188,7 +170,6 @@ function checkStrength() {
     checkConfirm();
 }
 
-// Runs while the donor types in Confirm Password
 function checkConfirm() {
     const password = document.getElementById("Password").value;
     const confirm = document.getElementById("ConfirmPassword").value;
@@ -200,7 +181,6 @@ function checkConfirm() {
     }
 }
 
-// Runs when the Show Passwords checkbox changes
 function togglePasswords() {
     const showBox = document.getElementById("ShowPasswords");
     const password = document.getElementById("Password");
@@ -214,8 +194,6 @@ function togglePasswords() {
         confirm.type = "password";
     }
 }
-
-// ---------- Validation when Register as Donor is clicked ----------
 
 function validateRegister() {
     const fullName = document.getElementById("FullName").value;
@@ -238,7 +216,6 @@ function validateRegister() {
 
     clearErrors();
 
-    // Personal Information
     if (fullName === "") {
         showError("FullNameError", "Full name is required.");
         isValid = false;
@@ -268,7 +245,6 @@ function validateRegister() {
         isValid = false;
     }
 
-    // Contact Information
     if (email === "") {
         showError("EmailError", "Email is required.");
         isValid = false;
@@ -305,7 +281,6 @@ function validateRegister() {
         isValid = false;
     }
 
-    // Account Information
     if (username === "") {
         showError("UsernameError", "Username is required.");
         isValid = false;
@@ -335,26 +310,17 @@ function validateRegister() {
         isValid = false;
     }
 
-    // true lets the browser send the form to PHP, false keeps it on the page.
-    // PHP checks every field again on the server, because JavaScript can be switched off.
     return isValid;
 }
 
-// When PHP sends the form back with a date of birth already filled in, show the age again.
-// The check for null is needed because the summary page has no DOB field.
 if (document.getElementById("DOB") !== null) {
     showAge();
 }
 
-// ---------- AJAX: live username check ----------
-
-// Runs on every key press in the Username box (oninput="CheckUser()").
-// It asks DonorRegisterController.php in the background, without reloading the page.
 function CheckUser() {
     let username = document.getElementById("Username").value;
     let response = document.getElementById("UsernameCheck");
 
-    // Nothing typed: nothing to check
     if (username.trim() === "") {
         response.textContent = "";
         return;
@@ -363,31 +329,22 @@ function CheckUser() {
     let xhttp = new XMLHttpRequest();
 
     xhttp.onreadystatechange = function () {
-        // readyState 4 = the answer has fully arrived, status 200 = OK
         if (this.readyState == 4 && this.status == 200) {
-            // PHP sends back the message already coloured, for example
-            // <span style='color:#237A4B'>Username is available.</span>
             response.innerHTML = this.responseText;
         } else if (this.readyState == 4) {
             response.innerHTML = "<span style='color:#B4233B'>Could not check the username right now.</span>";
         }
     };
 
-    // true = asynchronous: the page keeps responding while the server answers
     xhttp.open("POST", "../../Controller/Donor/DonorRegisterController.php", true);
     xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     xhttp.send("checkUser=1&username=" + encodeURIComponent(username));
 }
 
-// ---------- AJAX: email check ----------
-
-// Runs when the donor leaves the Email box (onchange="CheckEmail()").
-// onchange is used here instead of oninput, so a half-typed email is not reported as wrong.
 function CheckEmail() {
     let email = document.getElementById("Email").value;
     let response = document.getElementById("EmailCheck");
 
-    // Nothing typed: nothing to check
     if (email.trim() === "") {
         response.textContent = "";
         return;
@@ -397,8 +354,6 @@ function CheckEmail() {
 
     xhttp.onreadystatechange = function () {
         if (this.readyState == 4 && this.status == 200) {
-            // PHP sends back the message already coloured, for example
-            // <span style='color:#237A4B'>Email is available.</span>
             response.innerHTML = this.responseText;
         } else if (this.readyState == 4) {
             response.innerHTML = "<span style='color:#B4233B'>Could not check the email right now.</span>";

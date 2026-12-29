@@ -3,9 +3,6 @@ require_once __DIR__ . "/../AuthCheck.php";
 require_once __DIR__ . "/../../Model/Donor/DonorModel.php";
 
 
-// ===== Helper functions =====
-
-// Checks the decline reason. Returns "" when it is fine, or an error message.
 function validateDeclineReason($Reason)
 {
     if ($Reason == "") {
@@ -17,7 +14,6 @@ function validateDeclineReason($Reason)
     return "";
 }
 
-// Chooses the badge colour for a status
 function badgeClass($Status)
 {
     if ($Status == "Accepted") {
@@ -29,9 +25,6 @@ function badgeClass($Status)
     return "badge badge-warning";
 }
 
-// Prints the whole appointments area: the three counters, the filter, a message, and one card per invitation.
-// The view calls it when the page opens, and the AJAX requests call it again after every change.
-// Every value from the database goes through htmlspecialchars(), so it can never run as HTML.
 function showAppointmentArea($DonorModel, $DonorId, $Filter, $Message, $Error)
 {
     $Appointments = $DonorModel->getAppointments($DonorId, $Filter);
@@ -88,13 +81,11 @@ function showAppointmentArea($DonorModel, $DonorId, $Filter, $Message, $Error)
 <?php } ?>
 
 <?php if ($Row["status"] == "Pending") { ?>
-                <!-- Only Pending invitations can be answered -->
                 <div class="form-actions appointment-actions" id="Actions<?php echo $Id; ?>">
                     <button class="btn btn-inline" type="button" onclick="acceptAppointment(<?php echo $Id; ?>)">Accept</button>
                     <button class="btn btn-inline btn-secondary" type="button" onclick="startDecline(<?php echo $Id; ?>)">Decline</button>
                 </div>
 
-                <!-- The decline form stays hidden until Decline is clicked -->
                 <div class="decline-form" id="DeclineBox<?php echo $Id; ?>" style="display: none;">
                     <div class="form-group">
                         <label for="DeclineReason<?php echo $Id; ?>">Reason for Declining</label>
@@ -118,12 +109,8 @@ function showAppointmentArea($DonorModel, $DonorId, $Filter, $Message, $Error)
 }
 
 
-// ===== 1. AJAX requests =====
-// Each request sends a flag (like checkUser=1 on the Register page) and the current filter.
-
 if (isset($_POST["loadAppointments"]) || isset($_POST["acceptAppointment"]) || isset($_POST["declineAppointment"])) {
 
-    // A logged-out visitor gets a short message instead of the cards
     if (!isset($_SESSION["user_id"]) || $_SESSION["role"] != "Donor") {
         echo "<p class='error'>Your session has ended. Please log in again.</p>";
         exit();
@@ -134,7 +121,6 @@ if (isset($_POST["loadAppointments"]) || isset($_POST["acceptAppointment"]) || i
     $Message = "";
     $Error = "";
 
-    // The filter must be one of the four options in the dropdown
     $Filters = ["All", "Pending", "Accepted", "Declined"];
     $Filter = $_POST["status"] ?? "All";
     if (!in_array($Filter, $Filters)) {
@@ -143,7 +129,6 @@ if (isset($_POST["loadAppointments"]) || isset($_POST["acceptAppointment"]) || i
 
     if (isset($_POST["acceptAppointment"]) || isset($_POST["declineAppointment"])) {
 
-        // The id must be a whole number above 0
         $AppointmentId = filter_var($_POST["id"] ?? "", FILTER_VALIDATE_INT);
 
         if ($AppointmentId === false || $AppointmentId < 1) {
@@ -168,18 +153,13 @@ if (isset($_POST["loadAppointments"]) || isset($_POST["acceptAppointment"]) || i
         }
     }
 
-    // Send back the new appointments area and stop
     showAppointmentArea($DonorModel, $DonorId, $Filter, $Message, $Error);
     exit();
 }
 
 
-// ===== 2. Page guard =====
-
-// Only a logged-in donor may open the Appointments page
 requireRole("Donor", "DonorLogin.php");
 
-// Values for the first view of the page
 $DonorModel = new DonorModel();
 $DonorId = $_SESSION["donor_id"];
 ?>

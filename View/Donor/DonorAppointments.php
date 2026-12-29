@@ -24,7 +24,6 @@ include __DIR__ . "/DonorNav.php";
             <p class="dash-text">Review and respond to your donation invitations.</p>
         </section>
 
-        <!-- PHP prints the counters, filter and cards here. AJAX replaces this area after every change. -->
         <div id="AppointmentArea">
 <?php showAppointmentArea($DonorModel, $DonorId, "All", "", ""); ?>
         </div>

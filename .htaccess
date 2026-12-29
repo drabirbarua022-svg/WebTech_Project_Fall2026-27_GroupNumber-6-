@@ -1,17 +1,9 @@
-# .htaccess (project root)
-# Apache reads this file before it answers a request for this folder.
-
-# 1. Browsers must check with the server before they reuse a saved page.
-#    This stops an old copy of a page from being shown after the code changes.
 <IfModule mod_headers.c>
     <FilesMatch "\.(html|css|js)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
 </IfModule>
 
-# 2. Old midterm addresses go to the final login pages.
-#    %1 is the part of the address before the old folder name,
-#    so this works whatever the project folder is called.
 <IfModule mod_rewrite.c>
     RewriteEngine On
 

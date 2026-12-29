@@ -1,5 +1,3 @@
-// True when every character is a letter, a digit or an underscore
-// and the length is 4 to 20 (the same rule as PHP)
 function isValidUsername(username) {
     if (username.length < 4 || username.length > 20) {
         return false;
@@ -18,7 +16,6 @@ function isValidUsername(username) {
     return true;
 }
 
-// Runs when the Login button is clicked
 function validateLogin() {
     const username = document.getElementById("Username").value.trim();
     const password = document.getElementById("Password").value;
@@ -29,12 +26,10 @@ function validateLogin() {
 
     let isValid = true;
 
-    // Start again from the normal state
     usernameError.textContent = "";
     passwordError.textContent = "";
     loginError.textContent = "";
 
-    // Step 1: check the username
     if (username === "") {
         usernameError.textContent = "Username is required.";
         isValid = false;
@@ -43,7 +38,6 @@ function validateLogin() {
         isValid = false;
     }
 
-    // Step 2: check the password
     if (password === "") {
         passwordError.textContent = "Password is required.";
         isValid = false;
@@ -52,12 +46,9 @@ function validateLogin() {
         isValid = false;
     }
 
-    // true sends the form to PHP, false keeps it on the page.
-    // PHP checks both fields again on the server.
     return isValid;
 }
 
-// Runs when the Show Password checkbox changes
 function togglePassword() {
     const passwordInput = document.getElementById("Password");
     const showBox = document.getElementById("ShowPassword");
@@ -69,7 +60,6 @@ function togglePassword() {
     }
 }
 
-// Runs when the Forgot Password link is clicked
 function toggleForgot() {
     const note = document.getElementById("ForgotNote");
 
@@ -79,6 +69,5 @@ function toggleForgot() {
         note.style.display = "block";
     }
 
-    // false stops the link from jumping to the top of the page
     return false;
 }

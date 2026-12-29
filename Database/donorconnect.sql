@@ -1,15 +1,5 @@
--- DonorConnect combined database (Donor + Requester + Coordinator + Admin)
--- Import this into an EMPTY database named donorconnect_test in phpMyAdmin.
--- It has no CREATE DATABASE and no DROP statements, so it cannot overwrite another database.
--- Sample passwords:  admin ADM-1001 = Admin123   tasnim_01 = donor1234   karim_req = request1234
---                    coordinators CO-2001 to CO-2003 = Demo@1234   every other sample account = Demo1234
-
 SET FOREIGN_KEY_CHECKS = 0;
 
--- =========================================================
--- 1. users: one account table for Donor, Coordinator and Admin
---    (Admin's structure, plus username and address for the Donor and Coordinator logins)
--- =========================================================
 CREATE TABLE users (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     user_code       VARCHAR(20)  NOT NULL DEFAULT '',
@@ -34,9 +24,6 @@ CREATE TABLE users (
     UNIQUE KEY unique_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 2. donors: donor details, one row per Donor account (Donor module)
--- =========================================================
 CREATE TABLE donors (
     donor_id            INT AUTO_INCREMENT PRIMARY KEY,
     user_id             INT NOT NULL,
@@ -50,9 +37,6 @@ CREATE TABLE donors (
     CONSTRAINT fk_donors_user FOREIGN KEY (user_id) REFERENCES users (id) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 3. availability: a donor's availability entries (Donor module)
--- =========================================================
 CREATE TABLE availability (
     availability_id   INT AUTO_INCREMENT PRIMARY KEY,
     donor_id          INT NOT NULL,
@@ -67,10 +51,6 @@ CREATE TABLE availability (
     CONSTRAINT fk_availability_donor FOREIGN KEY (donor_id) REFERENCES donors (donor_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 4. requesters: Requester accounts with their own login (Requester module)
---    is_active is new: lets the Admin suspend a requester
--- =========================================================
 CREATE TABLE requesters (
     requester_id   INT AUTO_INCREMENT PRIMARY KEY,
     name           VARCHAR(100) NOT NULL,
@@ -85,11 +65,6 @@ CREATE TABLE requesters (
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 5. blood_requests: requests made by requesters (Requester module)
---    status is VARCHAR so the Coordinator's review values also fit
---    coordinator_remarks is new: the Coordinator's review note
--- =========================================================
 CREATE TABLE blood_requests (
     request_id          INT AUTO_INCREMENT PRIMARY KEY,
     request_code        VARCHAR(20) UNIQUE,
@@ -109,9 +84,6 @@ CREATE TABLE blood_requests (
     CONSTRAINT fk_requests_requester FOREIGN KEY (requester_id) REFERENCES requesters (requester_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 6. requester_feedback: feedback from requesters (Requester module, also read by Admin reports)
--- =========================================================
 CREATE TABLE requester_feedback (
     feedback_id    INT AUTO_INCREMENT PRIMARY KEY,
     requester_id   INT NOT NULL,
@@ -125,9 +97,6 @@ CREATE TABLE requester_feedback (
     CONSTRAINT fk_feedback_request FOREIGN KEY (request_id) REFERENCES blood_requests (request_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 7. appointments: a coordinator invites a donor for a request (Donor + Coordinator modules)
--- =========================================================
 CREATE TABLE appointments (
     appointment_id   INT AUTO_INCREMENT PRIMARY KEY,
     request_id       INT NOT NULL,
@@ -146,9 +115,6 @@ CREATE TABLE appointments (
     CONSTRAINT fk_appointments_coordinator FOREIGN KEY (coordinator_id) REFERENCES users (id) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 8. announcements (Admin module)
--- =========================================================
 CREATE TABLE announcements (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     subject    VARCHAR(60)  NOT NULL,
@@ -159,9 +125,6 @@ CREATE TABLE announcements (
     created_at VARCHAR(19)  NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- =========================================================
--- 9. coordinator_tasks (Coordinator module)
--- =========================================================
 CREATE TABLE coordinator_tasks (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     coordinator_id INT NOT NULL,
@@ -174,18 +137,12 @@ CREATE TABLE coordinator_tasks (
 SET FOREIGN_KEY_CHECKS = 1;
 
 
--- =========================================================
--- Sample data (fictional people only)
--- =========================================================
-
--- Admin and coordinators (from Admin's sample data); coordinators log in with their staff ID as username
 INSERT INTO users (id, user_code, name, email, phone, username, password, role, city, start_date, is_active, suspend_reason, suspend_details, created_at) VALUES
 (1, 'ADM-1001', 'System Admin',  'admin@example.com',  '',            NULL,      '$2y$12$zjrtSQe1k15sPxuZHJs.7upGdSmvbsKil8Y/2rVNVPzVekS1qIgwC', 'Administrator', 'Dhaka',  '',           1, '', '', '2026-01-05 10:00:00'),
 (2, 'CO-2001',  'Farhan Kabir',  'farhan@example.com', '01700000011', 'CO-2001', '$2y$10$tPrbPp9nUpnOI9aQ99AWkeOqyCACiDPVx.oXGeMMWyBvHOrER.pqy', 'Coordinator',   'Dhaka',  '2026-01-10', 1, '', '', '2026-01-10 09:00:00'),
 (3, 'CO-2002',  'Tania Noor',    'tania@example.com',  '01700000012', 'CO-2002', '$2y$10$tPrbPp9nUpnOI9aQ99AWkeOqyCACiDPVx.oXGeMMWyBvHOrER.pqy', 'Coordinator',   'Sylhet', '2026-02-15', 1, '', '', '2026-02-15 09:00:00'),
 (4, 'CO-2003',  'Imran Hossain', 'imran@example.com',  '01700000013', 'CO-2003', '$2y$10$tPrbPp9nUpnOI9aQ99AWkeOqyCACiDPVx.oXGeMMWyBvHOrER.pqy', 'Coordinator',   'Khulna', '2026-03-20', 0, 'Inactive account', 'Not active for a long time.', '2026-03-20 09:00:00');
 
--- Donor accounts: Tasnim (Donor module) and Admin's sample donors, now with real donor rows so they can log in
 INSERT INTO users (id, user_code, name, email, phone, username, password, role, city, address, blood_group, is_active, created_at) VALUES
 (5,  'DN-1001', 'Tasnim Rahman', 'tasnim@example.com', '01712345678', 'tasnim_01', '$2y$10$zlykWC.9AFxIuHs2DpcWKuGoSTccX8nNG93JuFZBgg/voeBI4aKUC', 'Donor', 'Dhaka',    'House 5, Road 2, Mirpur', 'AB+', 1, '2026-12-14 22:26:04'),
 (6,  'DN-1002', 'Amina Rahman',  'amina@example.com',  '01700000001', 'amina_d',   '$2y$12$F7SFa5FQNWm1Cvf2wTnhR.KWmbEZhC2CJ6Fj8/ZtwaPxIh9YqGDUa', 'Donor', 'Dhaka',    'Road 3, Banani',          'A+',  1, '2026-10-02 09:00:00'),
@@ -207,13 +164,11 @@ INSERT INTO availability (availability_id, donor_id, status, available_days, tim
 (2, 2, 'Available',     'Saturday',       'Evening', 'Mirpur Community Blood Centre', '2027-01-02', NULL, NULL),
 (3, 4, 'Not Available', NULL, NULL, NULL, NULL, 'Travel', '2027-02-01');
 
--- Requesters: Karim (Donor module test account) and Admin's two sample requesters
 INSERT INTO requesters (requester_id, name, email, phone, requester_type, city, address, username, password, is_active) VALUES
 (1, 'Karim Hossain', 'karim@example.com',  '01922222222', 'Individual',     'Dhaka',  'Road 7, Dhanmondi',  'karim_req',  '$2y$10$HlHjd3dB3ZNXEmwSqk44m.zVZ34DSCAx99c7MelqKmz8HxYf0z8J2', 1),
 (2, 'Sadia Karim',   'sadia@example.com',  '01700000006', 'Individual',     'Dhaka',  'Road 2, Mohammadpur', 'sadia_req', '$2y$12$F7SFa5FQNWm1Cvf2wTnhR.KWmbEZhC2CJ6Fj8/ZtwaPxIh9YqGDUa', 1),
 (3, 'Sample Family', 'family@example.com', '01700000007', 'Hospital staff', 'Sylhet', 'Amberkhana, Sylhet',  'family_req', '$2y$12$F7SFa5FQNWm1Cvf2wTnhR.KWmbEZhC2CJ6Fj8/ZtwaPxIh9YqGDUa', 0);
 
--- Blood requests: Admin's 12 samples (given to Sadia and Sample Family) and the Donor module's 2 (Karim)
 INSERT INTO blood_requests (request_id, request_code, requester_id, patient_name, blood_group, units, hospital, city, date_needed, urgency, contact_phone, notes, status, created_at) VALUES
 (1,  'REQ-0001', 2, 'Patient A',   'A+',  2, 'Demo Hospital',                  'Dhaka',      '2026-11-15', 'Urgent',    '01700000006', NULL, 'Pending',       '2026-11-10 10:00:00'),
 (2,  'REQ-0002', 3, 'Patient B',   'O+',  1, 'Sample Clinic',                  'Sylhet',     '2026-11-18', 'Normal',    '01700000007', NULL, 'Pending',       '2026-11-11 12:00:00'),
@@ -230,7 +185,6 @@ INSERT INTO blood_requests (request_id, request_code, requester_id, patient_name
 (13, 'REQ-0013', 1, 'Rahim Uddin', 'AB+', 2, 'Dhaka Medical College Hospital', 'Dhaka',      '2026-12-24', 'Urgent',    '01922222222', NULL, 'Donor Matched', '2026-12-19 01:05:41'),
 (14, 'REQ-0014', 1, 'Ayesha Khan', 'AB+', 1, 'Square Hospital',                'Dhaka',      '2027-01-03', 'Normal',    '01922222222', NULL, 'Donor Matched', '2026-12-19 01:05:41');
 
--- Appointments for Tasnim (Donor module samples), scheduled by coordinator Farhan (users.id 2)
 INSERT INTO appointments (appointment_id, request_id, donor_id, coordinator_id, centre, appointment_date, appointment_time, donation_type, notes, status, decline_reason) VALUES
 (1, 13, 1, 2, 'Dhaka Central Blood Centre',    '2026-12-24', '10:00:00', 'Whole Blood', 'Please bring your NID card.',            'Accepted',  NULL),
 (2, 14, 1, 2, 'Mirpur Community Blood Centre', '2026-12-28', '14:00:00', 'Whole Blood', NULL,                                     'Accepted',  NULL),
@@ -240,7 +194,6 @@ INSERT INTO appointments (appointment_id, request_id, donor_id, coordinator_id, 
 (6, 13, 1, 2, 'Uttara Donation Centre',        '2027-01-08', '09:30:00', 'Whole Blood', 'Please eat a light meal before coming.', 'Pending',   NULL),
 (7, 14, 1, 2, 'Dhaka Central Blood Centre',    '2027-01-12', '15:00:00', 'Platelets',   NULL,                                     'Pending',   NULL);
 
--- Feedback (Admin's 6 samples, now saved where the Requester module writes feedback)
 INSERT INTO requester_feedback (requester_id, request_id, rating, topics, comment, recommendation, created_at) VALUES
 (3, 7,    5, 'Response Time',      'Found a donor very fast.', 'Yes', '2026-11-17 10:00:00'),
 (3, 6,    4, 'Overall Service',    'Good service.',            'Yes', '2026-11-26 12:30:00'),

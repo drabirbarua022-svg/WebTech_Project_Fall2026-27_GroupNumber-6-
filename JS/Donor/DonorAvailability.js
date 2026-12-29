@@ -1,8 +1,5 @@
 const dayNames = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
-// ---------- Small helper functions ----------
-
-// Turns 5 into "05" so dates can be compared as text
 function twoDigits(number) {
     if (number < 10) {
         return "0" + number;
@@ -10,14 +7,12 @@ function twoDigits(number) {
     return "" + number;
 }
 
-// A date as text, some days after today: 0 means today, 60 means 60 days ahead
 function getDateText(daysAhead) {
     const date = new Date();
     date.setDate(date.getDate() + daysAhead);
     return date.getFullYear() + "-" + twoDigits(date.getMonth() + 1) + "-" + twoDigits(date.getDate());
 }
 
-// Returns the chosen status, or "" when none is chosen
 function getStatus() {
     if (document.getElementById("StatusAvailable").checked) {
         return "Available";
@@ -28,7 +23,6 @@ function getStatus() {
     return "";
 }
 
-// Returns an array of the ticked days
 function getSelectedDays() {
     let days = [];
 
@@ -41,7 +35,6 @@ function getSelectedDays() {
     return days;
 }
 
-// Empties every error paragraph
 function clearErrors() {
     const errorIds = [
         "StatusError", "DaysError", "TimeSlotError", "CentreError",
@@ -53,9 +46,6 @@ function clearErrors() {
     }
 }
 
-// ---------- Events ----------
-
-// Runs when a status radio button changes
 function showSection() {
     const status = getStatus();
     const availableSection = document.getElementById("AvailableSection");
@@ -73,7 +63,6 @@ function showSection() {
     document.getElementById("AvailabilityMessage").style.display = "none";
 }
 
-// Runs when Save Availability is clicked
 function validateAvailability() {
     const status = getStatus();
     const today = getDateText(0);
@@ -137,7 +126,5 @@ function validateAvailability() {
         }
     }
 
-    // true sends the form to PHP, false keeps it on the page.
-    // PHP checks every field again, checks for a duplicate and saves the entry.
     return isValid;
 }
